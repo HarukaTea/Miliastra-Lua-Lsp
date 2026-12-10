@@ -2,51 +2,119 @@
 
 # 千星奇域 Lua LSP
 
-在 VS Code 里编写《原神》千星奇域脚本时，输入 `game.` 就能浏览可用的 API。扩展为 `.lua` 和 `.luau` 文件提供控件与枚举补全、中文悬停说明和参数类型检查，也能带你跳到项目中引用的模块定义。
+一个 VS Code 扩展，让你写《原神》千星奇域脚本时更顺手：
+
+- **自动补全**：输入 `game.` 就会列出所有可用的 API，控件方法和枚举值也能补全。
+- **中文说明**：鼠标停在函数上，就能看到中文解释和参数类型。
+- **跳转定义**：按 **F12** 跳到 `require` 进来的模块里看定义。
+- **找错**：语法写错会立刻标红；需要的话，还能检查参数类型对不对。
+
+支持 `.lua` 和 `.luau` 文件。
 
 ![script 方法补全与中文 API 说明](images/script-completion.png)
 
 ## 安装
 
-需要 VS Code 1.74 或更高版本。每个安装包都内置了适配千星奇域的 Lua 语言服务，只需下载与你的 VS Code 平台匹配的一个包。
+需要 VS Code 1.74 或更新的版本。安装包已经自带所需的语言服务，不用再另外装别的东西。
 
-1. 打开项目的 [Releases 页面](https://github.com/HarukaTea/Miliastra-Lua-Lsp/releases)，找到最新发布的版本。
-2. 展开该版本的 **Assets**，按下表下载与你的平台匹配的 `.vsix` 安装包。
-3. 在 VS Code 的「扩展」面板打开右上角的 **⋯** 菜单，选择 **从 VSIX 安装…**，然后选中下载的 `.vsix` 文件。
+1. 打开 [Releases 页面](https://github.com/HarukaTea/Miliastra-Lua-Lsp/releases)，找到最新版本。
+2. 点开 **Assets**，按下表下载适合你电脑的 `.vsix` 文件（只需要下载一个）。
+3. 在 VS Code 左侧打开「扩展」面板，点右上角的 **⋯**，选 **从 VSIX 安装…**，然后选中刚下载的文件。
 
-| 你的平台 | 安装包 |
+| 你的电脑 | 下载这个 |
 | --- | --- |
-| Windows x64 | `miliastra-win32-x64.vsix` |
-| macOS 15.0 或更高版本，Apple 芯片（ARM64） | `miliastra-darwin-arm64.vsix` |
-| Linux x64，glibc 2.34 或更高版本，且系统 libstdc++ 提供 `GLIBCXX_3.4.30`（如 Ubuntu 22.04） | `miliastra-linux-x64.vsix` |
+| Windows（64 位） | `miliastra-win32-x64.vsix` |
+| Mac（Apple 芯片，macOS 15 或更新） | `miliastra-darwin-arm64.vsix` |
+| Linux（64 位，Ubuntu 22.04 或同样新的系统） | `miliastra-linux-x64.vsix` |
 
-## 试一下控件补全
+> Linux 的具体要求是：glibc 2.34 或更高，并且系统的 libstdc++ 提供 `GLIBCXX_3.4.30`。拿不准的话，Ubuntu 22.04 及更新的版本都满足。
 
-用 VS Code 打开脚本所在的文件夹，新建一个 `main.lua`，输入第一行。接着在第二行输入 `panel:`，从补全列表选中 `SetVisible`。
+## 马上试试
+
+用 VS Code 打开你放脚本的文件夹，新建一个 `main.lua`，写入下面两行。写第二行时，输入 `panel:` 就会弹出补全列表，选 `SetVisible` 即可。
 
 ```lua
 local panel = game.FindClientUIRoot("HUD")
 panel:SetVisible(true)
 ```
 
-把鼠标停在 `SetVisible` 上，可以看到它接收一个布尔值，以及中文说明「仅设置可见性，不停止脚本逻辑。」这个示例可以直接在编辑器里试。要在游戏里运行，请把 `HUD` 换成场景中已有的 UI 根控件名称。
+写完后把鼠标停在 `SetVisible` 上，你会看到：
 
-## 跨文件跳转和类型检查
+- 它需要一个布尔值（`true` 或 `false`）；
+- 中文说明：「仅设置可见性，不停止脚本逻辑。」
 
-- 如果工作区里有 `ui/panel.lua`，在 `require("ui.")` 的点号后可以补全 `panel`。也可以使用斜杠写成 `ui/panel`。引入模块后，在调用处对它导出的字段按 **F12** 就能跳到定义。模块放在 `scripts/ui/panel.lua` 时，在 `miliastraLsp.runtime.path` 中追加 `scripts/?.lua`，补全和跳转都会使用这个路径。
-- 自动导入已关闭：补全和快捷修复不会再自动生成 `require(...)`。手动编写的导入仍支持补全和跳转。
-- 默认关闭类型检查，减少动态 UI 字段和引擎运行时接口的误报；保留语法错误提示、补全和中文悬停。需要类型检查时，在脚本首行写上 `--!strict`，或在项目 `.luaurc` 中设置 `"languageMode": "strict"`。例如，把上面示例的 `true` 改成字符串 `"true"`，开启检查后就能在「问题」面板看到参数类型错误。
-- 默认隐藏 `LocalShadow`、`LocalUnused`、`SameLineStatement`、`ImplicitReturn`、`ComparisonPrecedence`、`FunctionUnused`、`UninitializedLocal` 和 `MultiLineStatement` 警告，保留未使用导入提示。需要重新开启时，在项目 `.luaurc` 的 `lint` 中将对应规则设为 `true` 即可。
-- 千星奇域脚本中的 `&`、`|`、`<<`、`>>` 等位运算也支持静态检查。解析器识别 Lua 5.3 十六进制浮点数（如 `0x1.8p1`），并检查 `goto` 的目标标签和局部变量作用域。要调整补全、诊断或内联类型提示，在 VS Code 设置中搜索 `miliastraLsp`。
+这段代码直接在编辑器里就能试。要放到游戏里运行，记得把 `"HUD"` 换成你场景中实际存在的 UI 根控件名字。
+
+## 引用其他文件（require）
+
+假设项目里有一个 `ui/panel.lua`：
+
+- 输入 `require("ui.` 时，会自动提示 `panel`。用斜杠写成 `ui/panel` 也可以。
+- 引入之后，在用到这个模块字段的地方按 **F12**，就能跳到它的定义。
+- 扩展**不会**自动帮你插入 `require(...)`，需要你自己写。自己写的 `require` 照样能补全和跳转。
+
+**模块放在子文件夹里怎么办？** 比如模块实际在 `scripts/ui/panel.lua`，就在 VS Code 设置里找到 `miliastraLsp.runtime.path`，加一条 `scripts/?.lua`，补全和跳转就都能找到它了。
+
+## 类型检查（默认关闭）
+
+千星奇域里很多 UI 字段和引擎接口要到运行时才确定，严格检查容易误报。所以默认只提示语法错误，补全和中文说明照常可用。
+
+想开启类型检查，任选一种：
+
+- 在脚本**第一行**写上 `--!strict`（只对这个文件生效）；
+- 在项目的 `.luaurc` 里写上 `"languageMode": "strict"`（放在项目根目录就对整个项目生效）。
+
+试一下：把上面例子里的 `true` 改成字符串 `"true"`，开启检查后，「问题」面板就会提示参数类型不对。
+
+## 默认隐藏的警告
+
+为了减少干扰，下面这些偏「代码风格」的警告默认不显示：
+
+| 规则名 | 它在提醒什么 |
+| --- | --- |
+| `LocalShadow` | 局部变量和外层的变量重名 |
+| `LocalUnused` | 定义了局部变量却没用到 |
+| `FunctionUnused` | 定义了函数却没用到 |
+| `UninitializedLocal` | 局部变量还没赋值就被使用 |
+| `SameLineStatement` | 一行里写了多条语句 |
+| `MultiLineStatement` | 一条语句跨了多行，容易看错 |
+| `ImplicitReturn` | 函数有的分支返回了值，有的没有 |
+| `ComparisonPrecedence` | 比较运算的优先级容易误解，比如 `not a == b` |
+
+`require` 了却没用到的模块仍然会提示。
+
+想重新打开某一条，就在项目 `.luaurc` 的 `lint` 里把它设成 `true`，例如：
+
+```json
+{
+  "lint": {
+    "LocalUnused": true
+  }
+}
+```
+
+## 其他语法支持
+
+- 千星奇域脚本里的位运算（`&`、`|`、`<<`、`>>` 等）能被正确识别和检查。
+- 认识 Lua 5.3 的十六进制小数写法，比如 `0x1.8p1`。
+- 支持 `goto`，会检查跳转的目标标签是否存在、有没有违反局部变量的作用域规则。
+
+想调整补全、错误提示或代码里显示的类型提示，在 VS Code 设置里搜索 `miliastraLsp`。
 
 ## 常见问题
 
-**已经安装了 Luau Language Server，还需要保留它吗？** 本扩展可以独立使用。如果在千星奇域项目里看到两份补全或重复诊断，可在扩展面板找到 JohnnyMorganz 发布的 **Luau Language Server**，通过齿轮菜单选择 **禁用（工作区）**。其他项目仍可使用它。
+**我已经装了 Luau Language Server，要卸掉吗？**
 
-**从旧版升级后，为什么提示变了？** 此版本采用新的类型检查与 lint 规则。如果脚本依赖 EmmyLua 注解，或项目配置了旧版 Lua 诊断规则，请核对升级后的提示。
+不用。本扩展可以单独使用，两者也能共存。如果在千星奇域项目里看到补全或报错出现了两遍，说明两个扩展撞车了：在扩展面板找到 JohnnyMorganz 发布的 **Luau Language Server**，点齿轮菜单 → **禁用（工作区）**。这样只在当前项目里关掉它，其他项目不受影响。
 
-**怎样反馈缺失的 API 或错误提示？** 请提供一段能重现问题的 Lua 代码，并写明预期看到的签名或提示。[提交问题](https://github.com/HarukaTea/Miliastra-Lua-Lsp/issues) · [贡献指南](CONTRIBUTING.md)
+**升级之后，提示怎么跟以前不一样了？**
+
+新版换了一套类型检查和代码检查规则。如果你的脚本用了 EmmyLua 注解（`---@param` 这类注释），或者项目里配置过旧版的 Lua 诊断规则，升级后提示可能会有变化，请留意检查一下。
+
+**发现 API 缺失或提示有误，怎么反馈？**
+
+[提交 Issue](https://github.com/HarukaTea/Miliastra-Lua-Lsp/issues)，附上一小段能复现问题的 Lua 代码，并写清楚你期望看到的函数签名或提示。想自己动手修改，请看[贡献指南](CONTRIBUTING.md)。
 
 ## 许可
 
-本项目采用 [MIT 许可证](LICENSE)。随包分发的 luau-lsp、Luau 及其他原生组件的署名与许可见[第三方声明](server/THIRD-PARTY-NOTICES.txt)。
+本项目采用 [MIT 许可证](LICENSE)。安装包里附带的 luau-lsp、Luau 等组件的署名和许可，见[第三方声明](server/THIRD-PARTY-NOTICES.txt)。
