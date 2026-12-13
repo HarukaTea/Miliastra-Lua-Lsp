@@ -2,14 +2,12 @@
 
 # 千星奇域 Lua LSP
 
-一个 VS Code 扩展，让你写《原神》千星奇域脚本时更顺手：
+一个 VS Code 扩展，让你写原神千星奇域脚本时更顺手：
 
 - **自动补全**：输入 `game.` 就会列出所有可用的 API，控件方法和枚举值也能补全。
 - **中文说明**：鼠标停在函数上，就能看到中文解释和参数类型。
 - **跳转定义**：按 **F12** 跳到 `require` 进来的模块里看定义。
 - **找错**：语法写错会立刻标红；需要的话，还能检查参数类型对不对。
-
-支持 `.lua` 和 `.luau` 文件。
 
 ![script 方法补全与中文 API 说明](images/script-completion.png)
 
@@ -117,4 +115,4 @@ panel:SetVisible(true)
 
 ## 许可
 
-本项目采用 [MIT 许可证](LICENSE)。安装包里附带的 luau-lsp、Luau 等组件的署名和许可，见[第三方声明](server/THIRD-PARTY-NOTICES.txt)。
+本项目采用 [MIT 许可证](LICENSE)。所包含的 luau-lsp、Luau 等第三方组件及上游代码的署名和许可，见[第三方声明](server/THIRD-PARTY-NOTICES.txt)。
