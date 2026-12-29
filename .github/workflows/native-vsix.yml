@@ -28,6 +28,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm test
       - run: npm run build:server
       - run: npx --yes @vscode/vsce@3.6.2 package --target ${{ matrix.target }} --out miliastra-${{ matrix.target }}.vsix
       - run: python scripts/check-vsix.py miliastra-${{ matrix.target }}.vsix

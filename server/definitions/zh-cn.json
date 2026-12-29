@@ -1,6 +1,6 @@
 {
   "@miliastra/global/Color": {
-    "documentation": "颜色构造与转换。"
+    "documentation": "用 0–255 的 RGBA 分量创建颜色。透明度 a 可省略或传 nil，默认值为 255（不透明）。"
   },
   "@miliastra/global/Enum": {
     "documentation": "所有枚举的命名空间。"
@@ -75,7 +75,7 @@
     "documentation": "获取直接子控件。"
   },
   "@miliastra/globaltype/ClientUIBaseControl.GetControllerNavigation": {
-    "documentation": "返回指定方向的手柄导航配置。"
+    "documentation": "返回指定方向的手柄导航模式和目标控件。未指定目标时，第二个返回值可能为 nil。"
   },
   "@miliastra/globaltype/ClientUIBaseControl.GetLocalRotation": {
     "documentation": "获取旋转。"
@@ -498,7 +498,7 @@
     "documentation": "由 0-255 RGB 创建颜色。"
   },
   "@miliastra/globaltype/ColorConstructor.FromRGBA": {
-    "documentation": "由 0-255 RGBA 创建颜色，a 传 nil。"
+    "documentation": "用 0–255 的 RGBA 分量创建颜色。透明度 a 可省略或传 nil，默认值为 255（不透明）。"
   },
   "@miliastra/globaltype/ColorConstructor.ToRGBA": {
     "documentation": "将颜色拆分为四个分量。"
@@ -1986,7 +1986,7 @@
     "documentation": "设置缓动类型并返回自身。"
   },
   "@miliastra/globaltype/Tween.SetLoops": {
-    "documentation": "设置循环次数，-1 无限循环。"
+    "documentation": "设置循环次数并返回当前实例。负数表示无限循环。"
   },
   "@miliastra/globaltype/Tween.SetOnComplete": {
     "documentation": "设置全部循环完成回调。"
@@ -2034,7 +2034,7 @@
     "documentation": "继续播放序列。无返回值，不支持继续链式调用。"
   },
   "@miliastra/globaltype/TweenSequence.SetLoops": {
-    "documentation": "设置循环次数，-1 无限循环。"
+    "documentation": "设置循环次数并返回当前实例。负数表示无限循环。"
   },
   "@miliastra/globaltype/TweenSequence.SetOnComplete": {
     "documentation": "设置整个序列完成回调。"

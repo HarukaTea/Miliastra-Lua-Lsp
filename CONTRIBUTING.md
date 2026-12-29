@@ -50,11 +50,14 @@
 
 ```sh
 npm ci
+npm test
 npm run build:server
 npm run compile
 ```
 
-第一次构建需要联网：它会下载指定版本的 [luau-lsp](https://github.com/JohnnyMorganz/luau-lsp) 和 Luau，再打上本仓库里的补丁。
+`npm test` 用 VS Code 的 TextMate 分词器检查语法着色，也会测试 Lua 缩进规则，并核对枚举成员与中文说明。只修改着色或缩进规则时，运行到这一步即可。
+
+首次运行 `npm run build:server` 需要联网，它会下载指定版本的 [luau-lsp](https://github.com/JohnnyMorganz/luau-lsp) 和 Luau，再打上本仓库里的补丁。
 
 ### 3. 试用
 
@@ -87,7 +90,7 @@ python scripts/check-vsix.py miliastra-win32-x64.vsix
 
 Mac（Apple 芯片）或 Linux x64：把两条命令里的 `win32-x64` 分别换成 `darwin-arm64` 或 `linux-x64`。
 
-验证脚本会在一个临时工作区里打开千星奇域脚本，自动检查控件补全、中文悬停、跨文件跳转和参数报错。
+验证脚本会在临时工作区里启动打包后的语言服务，检查控件补全、中文悬停、跨文件跳转、引用查找、行内提示和参数签名。重命名测试会把返回的编辑应用到示例源码，核对长括号、普通字符串和同名变量有没有被误改。涉及位置的用例包含中文和表情符号，按 VS Code 使用的 UTF-16 单位检查范围。
 
 向 `main` 提交 PR 时，请写清楚：
 

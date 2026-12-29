@@ -89,16 +89,35 @@ index 4d8833e..4296286 100644
          // Refresh inlay hint if changed
          if (!oldConfig || oldConfig->inlayHints != config.inlayHints)
 diff --git a/src/LuauExt.cpp b/src/LuauExt.cpp
-index 953ef01..2be43c8 100644
+index 953ef01..0d23694 100644
 --- a/src/LuauExt.cpp
 +++ b/src/LuauExt.cpp
-@@ -1,3 +1,5 @@
+@@ -1,7 +1,11 @@
 +#include <algorithm>
 +#include <initializer_list>
  #include <optional>
++#include <tuple>
  #include <utility>
 
-@@ -56,7 +58,49 @@ std::optional<nlohmann::json> parseDefinitionsFileMetadata(const std::string& de
+ #include "Luau/Type.h"
++#include "Luau/Lexer.h"
+ #include "Platform/LSPPlatform.hpp"
+ #include "Luau/BuiltinDefinitions.h"
+ #include "Luau/ToString.h"
+@@ -10,6 +14,12 @@
+ #include "LSP/LuauExt.hpp"
+ #include "LSP/Utils.hpp"
+
++bool isLuaIdentifier(const std::string& name)
++{
++    return !name.empty() && !(name.front() >= '0' && name.front() <= '9') && Luau::isIdentifier(name) &&
++           name != "goto" && !Luau::Lexer::isReserved(name);
++}
++
+ namespace types
+ {
+ std::optional<std::string> getTypeName(Luau::TypeId typeId)
+@@ -56,7 +66,49 @@ std::optional<nlohmann::json> parseDefinitionsFileMetadata(const std::string& de
  Luau::LoadDefinitionFileResult registerDefinitions(
      Luau::Frontend& frontend, Luau::GlobalTypes& globals, const std::string& packageName, const std::string& definitions)
  {
@@ -149,6 +168,124 @@ index 953ef01..2be43c8 100644
  }
  
  using NameOrExpr = std::variant<std::string, Luau::AstExpr*>;
+@@ -240,6 +292,15 @@ struct FindNodeType : public Luau::AstVisitor
+         return false;
+     }
+
++    bool visit(Luau::AstExprConstantString* node) override
++    {
++        // Hover and go-to-definition need the indexed value when pointing at t["key"].
++        // A string used as the base, an argument or a table value is still a string.
++        if (auto index = best ? best->as<Luau::AstExprIndexExpr>() : nullptr; index && index->index == node)
++            return false;
++        return visit(static_cast<Luau::AstNode*>(node));
++    }
++
+     bool visit(class Luau::AstType* node) override
+     {
+         return visit(static_cast<Luau::AstNode*>(node));
+@@ -306,6 +367,22 @@ Luau::AstNode* findNodeOrTypeAtPositionClosed(const Luau::SourceModule& source,
+     return findNode.best;
+ }
+
++// Stop at the module boundary. Built-ins and API definitions have no editable declaration here.
++Luau::ScopePtr findTypeBindingScope(const Luau::Module& module, const Luau::Name& name, Luau::Position position)
++{
++    if (!module.hasModuleScope())
++        return nullptr;
++    auto root = module.getModuleScope();
++    for (auto scope = Luau::findScopeAtPosition(module, position); scope; scope = scope->parent)
++    {
++        if (scope->typeAliasNameLocations.count(name) || scope->privateTypeBindings.count(name) || scope->exportedTypeBindings.count(name))
++            return scope;
++        if (scope == root)
++            break;
++    }
++    return nullptr;
++}
++
+ std::optional<Luau::Location> lookupTypeLocation(const Luau::Scope& deepScope, const Luau::Name& name)
+ {
+     const Luau::Scope* scope = &deepScope;
+@@ -400,6 +477,23 @@ std::vector<PropLookup> lookupProp(const Luau::TypeId& parentType, const Luau::N
+     return lookupProp(parentType, name, seenSet);
+ }
+
++std::vector<PropLookup> lookupIndexProp(const Luau::Module& module, const Luau::AstExpr* expr)
++{
++    if (auto index = expr->as<Luau::AstExprIndexName>())
++    {
++        if (auto base = module.astTypes.find(index->expr))
++            return lookupProp(Luau::follow(*base), index->index.value);
++    }
++    else if (auto index = expr->as<Luau::AstExprIndexExpr>())
++    {
++        auto key = index->index->as<Luau::AstExprConstantString>();
++        auto base = module.astTypes.find(index->expr);
++        if (base && key)
++            return lookupProp(Luau::follow(*base), Luau::Name(key->value.data, key->value.size));
++    }
++    return {};
++}
++
+ std::optional<Luau::ModuleName> lookupImportedModule(const Luau::Scope& deepScope, const Luau::Name& name)
+ {
+     const Luau::Scope* scope = &deepScope;
+@@ -416,6 +510,41 @@ std::optional<Luau::ModuleName> lookupImportedModule(const Luau::Scope& deepScop
+     }
+ }
+
++std::optional<Luau::ModuleName> lookupTypeImport(Luau::Frontend& frontend, const Luau::SourceModule& source,
++    const Luau::Module& module, const Luau::AstTypeReference& reference)
++{
++    if (!reference.prefix)
++        return std::nullopt;
++
++    // Resolve the actual local that the parser bound to A in A.Type. Another
++    // require can reuse that spelling in a nested block or later in the same block.
++    if (auto local = reference.prefixLocal)
++    {
++        auto ancestry = Luau::findAstAncestryOfPosition(source, local->location.begin);
++        for (auto it = ancestry.rbegin(); it != ancestry.rend(); ++it)
++        {
++            auto stat = (*it)->as<Luau::AstStatLocal>();
++            if (!stat)
++                continue;
++            for (size_t i = 0; i < stat->vars.size && i < stat->values.size; ++i)
++            {
++                if (stat->vars.data[i] != local)
++                    continue;
++                if (auto call = stat->values.data[i]->as<Luau::AstExprCall>())
++                    if (auto path = types::matchRequire(*call))
++                        if (auto info = frontend.moduleResolver.resolveModuleInfo(module.name, **path))
++                            return info->name;
++                return std::nullopt;
++            }
++        }
++        return std::nullopt;
++    }
++
++    if (auto scope = Luau::findScopeAtPosition(module, reference.nameLocation.begin))
++        return lookupImportedModule(*scope, reference.prefix->value);
++    return std::nullopt;
++}
++
+ bool types::isMetamethod(const Luau::Name& name)
+ {
+     return name == "__index" || name == "__newindex" || name == "__call" || name == "__concat" || name == "__unm" || name == "__add" ||
+@@ -710,6 +839,12 @@ std::vector<Luau::Location> findSymbolReferences(const Luau::SourceModule& sourc
+ {
+     FindSymbolReferences finder(symbol);
+     source.root->visit(&finder);
++    // Compound bit assignments share the left operand with the lowered call.
++    auto& locations = finder.result;
++    std::sort(locations.begin(), locations.end(), [](const auto& a, const auto& b) {
++        return std::tie(a.begin, a.end) < std::tie(b.begin, b.end);
++    });
++    locations.erase(std::unique(locations.begin(), locations.end()), locations.end());
+     return std::move(finder.result);
+ }
+
 diff --git a/src/LuauFileUtils.cpp b/src/LuauFileUtils.cpp
 index 2895b13..80c5d61 100644
 --- a/src/LuauFileUtils.cpp
@@ -335,11 +472,16 @@ index 49653c8..95ab70f 100644
  
  NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(ClientPlatformConfiguration, type);
 diff --git a/src/include/LSP/LuauExt.hpp b/src/include/LSP/LuauExt.hpp
-index b8d51ea..beeae97 100644
+index b8d51ea..e8cc074 100644
 --- a/src/include/LSP/LuauExt.hpp
 +++ b/src/include/LSP/LuauExt.hpp
-@@ -12,6 +12,12 @@
- 
+@@ -10,8 +10,17 @@
+
+ #include "nlohmann/json.hpp"
+
++// Luau::isIdentifier only checks the character set. Lua 5.3 also reserves goto.
++bool isLuaIdentifier(const std::string& name);
++
  namespace types
  {
 +// makeBitCall uses the full expression as argLocation; real call arguments start after the callee.
@@ -351,13 +493,44 @@ index b8d51ea..beeae97 100644
  std::optional<std::string> getTypeName(Luau::TypeId typeId);
  
  bool isMetamethod(const Luau::Name& name);
-@@ -78,4 +84,4 @@ bool isGetService(const Luau::AstExpr* expr);
+@@ -55,6 +64,7 @@ std::vector<Luau::Location> findTypeReferences(const Luau::SourceModule& source,
+ std::optional<Luau::Location> getLocation(Luau::TypeId type);
+
+ std::optional<Luau::Location> lookupTypeLocation(const Luau::Scope& deepScope, const Luau::Name& name);
++Luau::ScopePtr findTypeBindingScope(const Luau::Module& module, const Luau::Name& name, Luau::Position position);
+
+ struct PropLookup
+ {
+@@ -63,7 +73,10 @@ struct PropLookup
+ };
+
+ std::vector<PropLookup> lookupProp(const Luau::TypeId& parentType, const Luau::Name& name);
++std::vector<PropLookup> lookupIndexProp(const Luau::Module& module, const Luau::AstExpr* expr);
+ std::optional<Luau::ModuleName> lookupImportedModule(const Luau::Scope& deepScope, const Luau::Name& name);
++std::optional<Luau::ModuleName> lookupTypeImport(Luau::Frontend& frontend, const Luau::SourceModule& source,
++    const Luau::Module& module, const Luau::AstTypeReference& reference);
+
+ // Converts a UTF-8 position to a UTF-16 position, using the provided text document if available
+ // NOTE: if the text document doesn't exist, we perform no conversion, so the positioning may be
+@@ -78,4 +91,4 @@ bool isGetService(const Luau::AstExpr* expr);
  bool isRequire(const Luau::AstExpr* expr);
  bool isMethod(const Luau::FunctionType* ftv);
  bool isOverloadedMethod(Luau::TypeId ty);
 -std::optional<Luau::TypeId> findCallMetamethod(Luau::TypeId type);
 \ No newline at end of file
 +std::optional<Luau::TypeId> findCallMetamethod(Luau::TypeId type);
+diff --git a/src/include/LSP/Workspace.hpp b/src/include/LSP/Workspace.hpp
+index ac951e0..8c369e5 100644
+--- a/src/include/LSP/Workspace.hpp
++++ b/src/include/LSP/Workspace.hpp
+@@ -18,6 +18,7 @@ struct Reference
+ {
+     Luau::ModuleName moduleName;
+     Luau::Location location;
++    bool isDeclaration = false;
+
+     bool operator==(const Reference& other) const
+     {
 diff --git a/src/include/Platform/StringRequireSuggester.hpp b/src/include/Platform/StringRequireSuggester.hpp
 index ca0dc3b..2251e7c 100644
 --- a/src/include/Platform/StringRequireSuggester.hpp
@@ -417,11 +590,122 @@ index d5fbfbd..f386293 100644
              UnknownSymbolFixContext ctx{
                  params.textDocument.uri,
 diff --git a/src/operations/Completion.cpp b/src/operations/Completion.cpp
-index c95d4d6..5c36e79 100644
+index c95d4d6..974cc82 100644
 --- a/src/operations/Completion.cpp
 +++ b/src/operations/Completion.cpp
-@@ -801,6 +801,9 @@ std::vector<lsp::CompletionItem> WorkspaceFolder::completion(const lsp::Completi
- 
+@@ -4,6 +4,8 @@
+ #include "Luau/AstQuery.h"
+ #include "Luau/Autocomplete.h"
+ #include "Luau/FragmentAutocomplete.h"
++#include "Luau/Lexer.h"
++#include "Luau/StringUtils.h"
+ #include "Luau/TxnLog.h"
+ #include "Luau/TypeUtils.h"
+ #include "Luau/TimeTrace.h"
+@@ -418,17 +420,16 @@ static const char* sortText(const Luau::Frontend& frontend, const std::string& n
+     return SortText::Default;
+ }
+
+-const std::vector<std::string> keywords = {"and", "break", "do", "else", "elseif", "end", "false", "for", "function", "if", "in", "local", "nil",
+-    "not", "or", "repeat", "return", "then", "true", "until", "while"};
+-
+-static bool isKeyword(std::string_view s)
+-{
+-    return std::find(keywords.begin(), keywords.end(), s) != keywords.end();
+-}
+-
+-static bool isIdentifier(std::string_view s)
++static std::string escapeSnippetText(std::string_view text)
+ {
+-    return Luau::isIdentifier(s) && !isKeyword(s);
++    std::string result;
++    for (char c : text)
++    {
++        if (c == '\\' || c == '$' || c == '}')
++            result += '\\';
++        result += c;
++    }
++    return result;
+ }
+
+ static bool canSuggestType(Luau::TypeId ty)
+@@ -708,6 +709,71 @@ std::optional<std::string> WorkspaceFolder::getDocumentationForAutocompleteEntry
+     return std::nullopt;
+ }
+
++struct RequireEdit
++{
++    lsp::Range range;
++    std::string rawClosing;
++};
++
++static std::optional<RequireEdit> prepareRequireEdit(Luau::AutocompleteResult& result, const TextDocument& document, Luau::Position position,
++    const Luau::FileResolver& resolver, const Luau::ModuleName& moduleName)
++{
++    if (result.ancestry.size() < 2)
++        return std::nullopt;
++    auto* node = result.ancestry.back();
++    auto contents = node->location;
++    if (contents.begin.line != contents.end.line || !contents.containsClosed(position))
++        return std::nullopt; // Single-line completion edits must include the cursor.
++
++    if (const auto* literal = node->as<Luau::AstExprConstantString>())
++    {
++        unsigned delimiter = 1;
++        std::string closing;
++        if (literal->quoteStyle == Luau::AstExprConstantString::QuoteStyle::QuotedRaw)
++        {
++            const unsigned width = contents.end.column - contents.begin.column;
++            if (width < 4 || literal->value.size > width - 4)
++                return std::nullopt;
++            delimiter = (width - static_cast<unsigned>(literal->value.size)) / 2;
++            closing = "]" + std::string(delimiter - 2, '=') + "]";
++        }
++        contents.begin.column += delimiter;
++        contents.end.column -= delimiter;
++        if (contents.containsClosed(position))
++            return RequireEdit{document.convertLocation(contents), std::move(closing)};
++        return std::nullopt;
++    }
++
++    // Without auto-closing quotes the parser produces an error node, not a string.
++    // Recover only the first argument of the global require; leave diagnostics intact.
++    auto* call = result.ancestry[result.ancestry.size() - 2]->as<Luau::AstExprCall>();
++    if (!node->is<Luau::AstExprError>() || !call || !isRequire(call) || !call->args.size || call->args.data[0] != node ||
++        contents.begin.column >= position.column)
++        return std::nullopt;
++    const auto line = document.getLine(position.line);
++    if (position.column > line.size() || (line[contents.begin.column] != '"' && line[contents.begin.column] != '\'') ||
++        line.find_first_not_of(" \t)\r", position.column) != std::string::npos)
++        return std::nullopt;
++    ++contents.begin.column;
++    contents.end = position;
++    auto prefix = line.substr(contents.begin.column, position.column - contents.begin.column);
++    if (!Luau::Lexer::fixupQuotedString(prefix))
++        return std::nullopt;
++    auto suggestions = resolver.getRequireSuggestions(moduleName, prefix);
++    if (!suggestions)
++        return std::nullopt;
++    result.context = Luau::AutocompleteContext::String;
++    result.entryMap.clear();
++    for (auto& suggestion : *suggestions)
++    {
++        auto& entry = result.entryMap[suggestion.label];
++        entry.kind = Luau::AutocompleteEntryKind::RequirePath;
++        entry.insertText = std::move(suggestion.fullPath);
++        entry.tags = std::move(suggestion.tags);
++    }
++    return RequireEdit{document.convertLocation(contents), {}};
++}
++
+ std::vector<lsp::CompletionItem> WorkspaceFolder::completion(const lsp::CompletionParams& params, const LSPCancellationToken& cancellationToken)
+ {
+     LUAU_TIMETRACE_SCOPE("WorkspaceFolder::completion", "LSP");
+@@ -799,8 +865,12 @@ std::vector<lsp::CompletionItem> WorkspaceFolder::completion(const lsp::Completi
+
+     std::vector<lsp::CompletionItem> items{};
+
++    const auto requireEdit = prepareRequireEdit(result, *textDocument, position, fileResolver, moduleName);
      for (auto& [name, entry] : result.entryMap)
      {
 +        if (!config.completion.alwaysShowMethods && entry.replaceDotWithColon)
@@ -430,24 +714,14 @@ index c95d4d6..5c36e79 100644
          // If this entry is a non-function property, and we are autocompleting after a `:`
          // then hide it if configured to do so
          if (!config.completion.showPropertiesOnMethodCall && entry.kind == Luau::AutocompleteEntryKind::Property && entry.indexedWithSelf &&
-@@ -864,24 +867,27 @@ std::vector<lsp::CompletionItem> WorkspaceFolder::completion(const lsp::Completi
+@@ -863,36 +933,36 @@ std::vector<lsp::CompletionItem> WorkspaceFolder::completion(const lsp::Completi
+         {
              if (entry.insertText)
              {
-                 LUAU_ASSERT(!result.ancestry.empty());
+-                LUAU_ASSERT(!result.ancestry.empty());
 -                auto containingString = result.ancestry.back()->as<Luau::AstExprConstantString>();
 -                LUAU_ASSERT(containingString);
-+                const auto* containingString = result.ancestry.back()->as<Luau::AstExprConstantString>();
-+                if (!containingString)
-+                    continue;
-+                auto contents = containingString->location;
-+                if (contents.begin.line != contents.end.line)
-+                    continue; // LSP completion edits must fit on one line.
-+                const unsigned delimiterWidth = containingString->quoteStyle == Luau::AstExprConstantString::QuoteStyle::QuotedRaw
-+                    ? (contents.end.column - contents.begin.column - containingString->value.size) / 2
-+                    : 1;
-+                contents.begin.column += delimiterWidth;
-+                contents.end.column -= delimiterWidth;
-+                if (position < contents.begin || contents.end < position)
++                if (!requireEdit)
 +                    continue;
 
                  auto insertText = entry.insertText;
@@ -465,13 +739,35 @@ index c95d4d6..5c36e79 100644
 -                                      textDocument->convertPosition(
 -                                          Luau::Position{containingString->location.end.line, containingString->location.end.column - 1})},
 -                        ""});
++                // RequireSuggester escapes paths for quoted strings. Long brackets preserve bytes literally.
++                const auto& closing = requireEdit->rawClosing;
++                if (!closing.empty())
++                {
++                    if (!Luau::Lexer::fixupQuotedString(*insertText) || (*insertText + closing).find(closing) != insertText->size() ||
++                        insertText->find_first_of("\r\n") != std::string::npos)
++                        continue;
++                }
++
 +                // Replace and filter against the same path, including any directory prefix.
 +                item.filterText = *insertText;
-+                item.textEdit = lsp::TextEdit{textDocument->convertLocation(contents), *insertText};
++                item.textEdit = lsp::TextEdit{requireEdit->range, *insertText};
              }
          }
 
-@@ -900,10 +906,20 @@ std::vector<lsp::CompletionItem> WorkspaceFolder::completion(const lsp::Completi
+         // Handle if name is not an identifier
+-        if (entry.kind == Luau::AutocompleteEntryKind::Property && !isIdentifier(name))
++        if (entry.kind == Luau::AutocompleteEntryKind::Property && !isLuaIdentifier(name))
+         {
+             auto lastAst = result.ancestry.back();
+             if (auto indexName = lastAst->as<Luau::AstExprIndexName>())
+             {
+                 lsp::TextEdit textEdit;
+-                textEdit.newText = "[\"" + name + "\"]";
++                textEdit.newText = "[\"" + Luau::escape(name) + "\"]";
+                 textEdit.range = {
+                     textDocument->convertPosition(indexName->indexLocation.begin), textDocument->convertPosition(indexName->indexLocation.end)};
+                 item.textEdit = textEdit;
+@@ -900,10 +970,20 @@ std::vector<lsp::CompletionItem> WorkspaceFolder::completion(const lsp::Completi
                  // For some reason, the above text edit can't handle replacing the index operator
                  // Hence we remove it using an additional text edit
                  item.additionalTextEdits.emplace_back(lsp::TextEdit{
@@ -481,7 +777,7 @@ index c95d4d6..5c36e79 100644
              }
          }
  
-+        if (entry.replaceDotWithColon && isIdentifier(name) && !result.ancestry.empty())
++        if (entry.replaceDotWithColon && isLuaIdentifier(name) && !result.ancestry.empty())
 +        {
 +            if (auto indexName = result.ancestry.back()->as<Luau::AstExprIndexName>())
 +                item.additionalTextEdits.emplace_back(lsp::TextEdit{
@@ -493,7 +789,7 @@ index c95d4d6..5c36e79 100644
          // If autocompleting in a string and the autocompleting text contains a '/' character, then it won't replace correctly due to word boundaries
          // Apply a complete text edit instead
          if (name.find('/') != std::string::npos && result.context == Luau::AutocompleteContext::String &&
-@@ -922,27 +938,16 @@ std::vector<lsp::CompletionItem> WorkspaceFolder::completion(const lsp::Completi
+@@ -922,27 +1002,16 @@ std::vector<lsp::CompletionItem> WorkspaceFolder::completion(const lsp::Completi
          }
  
          // Handle parentheses suggestions
@@ -524,7 +820,7 @@ index c95d4d6..5c36e79 100644
                      // Trigger Signature Help
                      item.command = lsp::Command{"Trigger Signature Help", "editor.action.triggerParameterHints"};
                  }
-@@ -951,12 +956,7 @@ std::vector<lsp::CompletionItem> WorkspaceFolder::completion(const lsp::Completi
+@@ -951,12 +1020,7 @@ std::vector<lsp::CompletionItem> WorkspaceFolder::completion(const lsp::Completi
              {
                  // We don't support snippets, so just add parentheses
                  if (entry.parens == Luau::ParenthesesRecommendation::CursorAfter || entry.parens == Luau::ParenthesesRecommendation::CursorInside)
@@ -538,7 +834,7 @@ index c95d4d6..5c36e79 100644
              }
          }
  
-@@ -971,7 +971,8 @@ std::vector<lsp::CompletionItem> WorkspaceFolder::completion(const lsp::Completi
+@@ -971,7 +1035,8 @@ std::vector<lsp::CompletionItem> WorkspaceFolder::completion(const lsp::Completi
              {
                  // Compute label details and more detailed parentheses snippet
                  auto [detail, parenthesesSnippet] = computeLabelDetailsForFunction(entry, ftv);
@@ -548,7 +844,7 @@ index c95d4d6..5c36e79 100644
  
                  // If we had CursorAfter, then the function call would not have any arguments
                  if (canUseSnippets(client->capabilities) && config.completion.addParentheses && config.completion.fillCallArguments &&
-@@ -980,17 +981,23 @@ std::vector<lsp::CompletionItem> WorkspaceFolder::completion(const lsp::Completi
+@@ -980,17 +1045,27 @@ std::vector<lsp::CompletionItem> WorkspaceFolder::completion(const lsp::Completi
                      if (config.completion.addTabstopAfterParentheses)
                          parenthesesSnippet += "$0";
  
@@ -568,7 +864,11 @@ index c95d4d6..5c36e79 100644
 +        if (!parentheses.empty())
 +        {
 +            if (item.textEdit)
++            {
++                if (canUseSnippets(client->capabilities))
++                    item.textEdit->newText = escapeSnippetText(item.textEdit->newText);
 +                item.textEdit->newText += parentheses;
++            }
 +            else
 +                item.insertText = name + parentheses;
 +            if (canUseSnippets(client->capabilities))
@@ -600,20 +900,282 @@ index 9a91726..c8e40f1 100644
          {
              workspaceReport.items.emplace_back(documentReport);
              continue;
+diff --git a/src/operations/GotoDefinition.cpp b/src/operations/GotoDefinition.cpp
+index 6ffbcf5..ad1c5c8 100644
+--- a/src/operations/GotoDefinition.cpp
++++ b/src/operations/GotoDefinition.cpp
+@@ -161,7 +161,7 @@ lsp::DefinitionResult WorkspaceFolder::gotoDefinition(const lsp::DefinitionParam
+
+         if (reference->prefix)
+         {
+-            if (auto importedName = lookupImportedModule(*scope, reference->prefix.value().value))
++            if (auto importedName = lookupTypeImport(frontend, *sourceModule, *module, *reference))
+             {
+                 auto importedModule = getModule(*importedName, /* forAutocomplete: */ true);
+                 if (!importedModule)
+@@ -246,7 +246,7 @@ std::optional<lsp::Location> WorkspaceFolder::gotoTypeDefinition(
+     if (!node)
+         return std::nullopt;
+
+-    auto findTypeLocation = [this, textDocument, &module, &position](Luau::AstType* type) -> std::optional<lsp::Location>
++    auto findTypeLocation = [this, textDocument, &module, &position, sourceModule](Luau::AstType* type) -> std::optional<lsp::Location>
+     {
+         // TODO: should we only handle references here? what if its an actual type
+         if (auto reference = type->as<Luau::AstTypeReference>())
+@@ -260,7 +260,7 @@ std::optional<lsp::Location> WorkspaceFolder::gotoTypeDefinition(
+
+             if (reference->prefix)
+             {
+-                if (auto importedName = lookupImportedModule(*scope, reference->prefix.value().value))
++                if (auto importedName = lookupTypeImport(frontend, *sourceModule, *module, *reference))
+                 {
+                     auto importedModule = getModule(*importedName, /* forAutocomplete: */ true);
+                     if (!importedModule)
+diff --git a/src/operations/Hover.cpp b/src/operations/Hover.cpp
+index 4a33dd3..d9b2454 100644
+--- a/src/operations/Hover.cpp
++++ b/src/operations/Hover.cpp
+@@ -121,7 +121,7 @@ std::optional<lsp::Hover> WorkspaceFolder::hover(const lsp::HoverParams& params,
+
+     auto sourceModule = frontend.getSourceModule(moduleName);
+     auto module = getModule(moduleName, /* forAutocomplete: */ config.hover.strictDatamodelTypes);
+-    if (!sourceModule)
++    if (!sourceModule || !module)
+         return std::nullopt;
+
+     if (Luau::isWithinComment(*sourceModule, position))
+@@ -136,6 +136,9 @@ std::optional<lsp::Hover> WorkspaceFolder::hover(const lsp::HoverParams& params,
+     if (!node || !scope)
+         return std::nullopt;
+
++    if (auto index = node->as<Luau::AstExprIndexExpr>(); index && index->index->is<Luau::AstExprConstantString>())
++        exprOrLocal.setExpr(index);
++    bool tableKey = false;
+     std::optional<std::pair<std::string, Luau::TypeFun>> typeAliasInformation = std::nullopt;
+     std::optional<Luau::TypeId> type = std::nullopt;
+     std::optional<std::string> documentationSymbol = getDocumentationSymbolAtPosition(*sourceModule, *module, position);
+@@ -148,7 +151,17 @@ std::optional<lsp::Hover> WorkspaceFolder::hover(const lsp::HoverParams& params,
+         if (ref->prefix)
+         {
+             typeName = std::string(ref->prefix->value) + "." + ref->name.value;
+-            typeFun = scope->lookupImportedType(ref->prefix->value, ref->name.value);
++            if (auto imported = lookupTypeImport(frontend, *sourceModule, *module, *ref))
++            {
++                if (auto target = getModule(*imported, /* forAutocomplete: */ config.hover.strictDatamodelTypes))
++                {
++                    auto it = target->exportedTypeBindings.find(ref->name.value);
++                    if (it != target->exportedTypeBindings.end())
++                        typeFun = it->second;
++                }
++            }
++            if (!typeFun)
++                typeFun = scope->lookupImportedType(ref->prefix->value, ref->name.value);
+         }
+         else
+         {
+@@ -214,12 +227,13 @@ std::optional<lsp::Hover> WorkspaceFolder::hover(const lsp::HoverParams& params,
+             auto parent = ancestry.at(ancestry.size() - 2)->as<Luau::AstExprTable>();
+             for (const auto& [kind, key, value] : parent->items)
+             {
+-                if (key && key->location.contains(position))
++                if (key && key->is<Luau::AstExprConstantString>() && key->location.contains(position))
+                 {
+-                    // Return type type of the value
++                    // Show the value's type even if the key itself is quoted.
+                     if (auto it = module->astTypes.find(value))
+                     {
+                         type = *it;
++                        tableKey = true;
+                     }
+                     break;
+                 }
+@@ -227,25 +241,22 @@ std::optional<lsp::Hover> WorkspaceFolder::hover(const lsp::HoverParams& params,
+         }
+
+         // Handle table properties (so that we can get documentation info)
+-        if (auto index = expr->as<Luau::AstExprIndexName>())
++        if (auto props = lookupIndexProp(*module, expr); !props.empty())
+         {
+-            if (auto parentIt = module->astTypes.find(index->expr))
++            const auto& [baseTy, prop] = props.front();
++            if (props.size() == 1)
+             {
+-                auto parentType = Luau::follow(*parentIt);
+-                auto indexName = index->index.value;
+-                if (auto propInformation = lookupProp(parentType, indexName); !propInformation.empty())
+-                {
+-                    auto [baseTy, prop] = propInformation[0];
+-                    if (propInformation.size() == 1 && prop.readTy)
+-                        type = prop.readTy;
+-                    if (auto definitionModuleName = Luau::getDefinitionModuleName(baseTy))
+-                    {
+-                        if (prop.location)
+-                            documentationLocation = {definitionModuleName.value(), prop.location.value()};
+-                        else if (prop.typeLocation)
+-                            documentationLocation = {definitionModuleName.value(), prop.typeLocation.value()};
+-                    }
+-                }
++                if (prop.readTy)
++                    type = prop.readTy;
++                if (prop.documentationSymbol && (!documentationSymbol || expr->is<Luau::AstExprIndexExpr>()))
++                    documentationSymbol = prop.documentationSymbol;
++            }
++            if (auto definitionModuleName = Luau::getDefinitionModuleName(baseTy))
++            {
++                if (prop.location)
++                    documentationLocation = {definitionModuleName.value(), prop.location.value()};
++                else if (prop.typeLocation)
++                    documentationLocation = {definitionModuleName.value(), prop.typeLocation.value()};
+             }
+         }
+
+@@ -329,7 +340,7 @@ std::optional<lsp::Hover> WorkspaceFolder::hover(const lsp::HoverParams& params,
+         builder += " = " + typeString;
+         typeString = codeBlock("luau", builder);
+     }
+-    else if (auto string = node->as<Luau::AstExprConstantString>())
++    else if (auto string = node->as<Luau::AstExprConstantString>(); string && !tableKey)
+     {
+         if (config.hover.includeStringLength)
+         {
 diff --git a/src/operations/InlayHints.cpp b/src/operations/InlayHints.cpp
-index 85f57a8..91ac53a 100644
+index 85f57a8..265786b 100644
 --- a/src/operations/InlayHints.cpp
 +++ b/src/operations/InlayHints.cpp
-@@ -311,6 +311,9 @@ struct InlayHintVisitor : public Luau::AstVisitor
- 
+@@ -103,17 +103,18 @@ struct InlayHintVisitor : public Luau::AstVisitor
+     const Client* client;
+     const TextDocument* textDocument;
+     WorkspaceFileResolver* fileResolver;
++    const Luau::Location range;
+     std::vector<lsp::InlayHint> hints{};
+     Luau::ToStringOptions stringOptions;
+
+     explicit InlayHintVisitor(const Luau::ModulePtr& module, const ClientConfiguration& config, const Client* client,
+-        const TextDocument* textDocument, WorkspaceFileResolver* fileResolver)
++        const TextDocument* textDocument, WorkspaceFileResolver* fileResolver, const Luau::Location& range)
+         : module(module)
+         , config(config)
+         , client(client)
+         , textDocument(textDocument)
+         , fileResolver(fileResolver)
+-
++        , range(range)
+     {
+         stringOptions.maxTableLength = 30;
+         stringOptions.maxTypeLength = config.inlayHints.typeHintMaxLength;
+@@ -149,7 +150,7 @@ struct InlayHintVisitor : public Luau::AstVisitor
+         for (size_t i = 0; i < local->vars.size; i++)
+         {
+             auto var = local->vars.data[i];
+-            if (!var->annotation)
++            if (!var->annotation && range.contains(var->location.end))
+             {
+                 auto ty = scope->lookup(var);
+                 if (ty)
+@@ -203,7 +204,7 @@ struct InlayHintVisitor : public Luau::AstVisitor
+         for (size_t i = 0; i < forIn->vars.size; i++)
+         {
+             auto var = forIn->vars.data[i];
+-            if (!var->annotation)
++            if (!var->annotation && range.contains(var->location.end))
+             {
+                 auto ty = scope->lookup(var);
+                 if (ty)
+@@ -249,7 +250,7 @@ struct InlayHintVisitor : public Luau::AstVisitor
+             // Add return type annotation
+             if (config.inlayHints.functionReturnTypes)
+             {
+-                if (!func->returnAnnotation && func->argLocation && !isNoOpFunction(func))
++                if (!func->returnAnnotation && func->argLocation && range.contains(func->argLocation->end) && !isNoOpFunction(func))
+                 {
+                     lsp::InlayHint hint;
+                     hint.kind = lsp::InlayHintKind::Type;
+@@ -276,7 +277,7 @@ struct InlayHintVisitor : public Luau::AstVisitor
+                             break;
+
+                         auto argType = *it;
+-                        if (!param->annotation && param->name != "_")
++                        if (!param->annotation && param->name != "_" && range.contains(param->location.end))
+                         {
+                             lsp::InlayHint hint;
+                             hint.kind = lsp::InlayHintKind::Type;
+@@ -290,7 +291,7 @@ struct InlayHintVisitor : public Luau::AstVisitor
+                     }
+                 }
+
+-                if (func->vararg && it.tail())
++                if (func->vararg && it.tail() && range.contains(func->varargLocation.end))
+                 {
+                     auto varargType = *it.tail();
+                     if (!func->varargAnnotation)
+@@ -309,8 +310,28 @@ struct InlayHintVisitor : public Luau::AstVisitor
+         return true;
+     }
+
++    bool visit(Luau::AstStatAssign* assign) override
++    {
++        // A lowered bit assignment shares its left operand with the synthetic call.
++        if (assign->vars.size == 1 && assign->values.size == 1)
++        {
++            auto call = assign->values.data[0]->as<Luau::AstExprCall>();
++            if (call && types::isSyntheticBitCall(call) && call->args.size == 2 && call->args.data[0] == assign->vars.data[0])
++            {
++                call->visit(this);
++                return false;
++            }
++        }
++        return true;
++    }
++
      bool visit(Luau::AstExprCall* call) override
      {
++        if (!range.overlaps(call->location))
++            return false;
 +        if (types::isSyntheticBitCall(call))
 +            return true;
 +
          if (config.inlayHints.parameterNames == InlayHintsParameterNamesConfig::None)
              return true;
  
+@@ -335,7 +356,7 @@ struct InlayHintVisitor : public Luau::AstVisitor
+                 if (namesIt == ftv->argNames.end())
+                     break;
+
+-                if (!namesIt->has_value())
++                if (!namesIt->has_value() || !range.contains(param->location.begin))
+                 {
+                     namesIt++;
+                     idx++;
+@@ -384,7 +405,8 @@ struct InlayHintVisitor : public Luau::AstVisitor
+     {
+         for (Luau::AstStat* stat : block->body)
+         {
+-            stat->visit(this);
++            if (range.overlaps(stat->location))
++                stat->visit(this);
+         }
+
+         return false;
+@@ -400,6 +422,10 @@ lsp::InlayHintResult WorkspaceFolder::inlayHint(const lsp::InlayHintParams& para
+     if (!textDocument)
+         throw JsonRpcException(lsp::ErrorCode::RequestFailed, "No managed text document for " + params.textDocument.uri.toString());
+
++    auto range = textDocument->convertRange(params.range);
++    if (range.end <= range.begin)
++        return std::vector<lsp::InlayHint>{};
++
+     // TODO: expressiveTypes - remove "forAutocomplete" once the types have been fixed
+     checkStrict(moduleName, cancellationToken, /* forAutocomplete: */ config.hover.strictDatamodelTypes);
+     throwIfCancelled(cancellationToken);
+@@ -409,7 +435,7 @@ lsp::InlayHintResult WorkspaceFolder::inlayHint(const lsp::InlayHintParams& para
+     if (!sourceModule || !module)
+         return {};
+
+-    InlayHintVisitor visitor{module, config, client, textDocument, &fileResolver};
++    InlayHintVisitor visitor{module, config, client, textDocument, &fileResolver, range};
+     visitor.visit(sourceModule->root);
+
+     return visitor.hints;
 diff --git a/src/operations/Refactoring.cpp b/src/operations/Refactoring.cpp
 index 388008c..8a0860f 100644
 --- a/src/operations/Refactoring.cpp
@@ -627,8 +1189,598 @@ index 388008c..8a0860f 100644
                  {nlohmann::json(uri.toString()), nlohmann::json(pos)},
              };
          }
+diff --git a/src/operations/References.cpp b/src/operations/References.cpp
+index 96e9bac..c0a3e47 100644
+--- a/src/operations/References.cpp
++++ b/src/operations/References.cpp
+@@ -2,6 +2,8 @@
+
+ #include "Luau/AstQuery.h"
+ #include "LSP/LuauExt.hpp"
++#include <algorithm>
++#include <tuple>
+
+ static bool isSameTableDirect(const Luau::TypeId a, const Luau::TypeId b)
+ {
+@@ -165,7 +167,7 @@ std::vector<Reference> WorkspaceFolder::findAllFunctionReferences(Luau::TypeId t
+     }
+
+     // Include original definition location
+-    references.emplace_back(Reference{ftv->definition->definitionModuleName.value(), ftv->definition->originalNameLocation});
++    references.emplace_back(Reference{ftv->definition->definitionModuleName.value(), ftv->definition->originalNameLocation, true});
+
+     return references;
+ }
+@@ -236,15 +238,19 @@ std::vector<Reference> WorkspaceFolder::findAllTableReferences(
+                         }
+                     }
+                 }
+-                else if (auto table = expr->as<Luau::AstExprTable>(); table && isSameTable(ty, Luau::follow(referencedTy)))
++                else if (auto table = expr->as<Luau::AstExprTable>())
+                 {
++                    // A typed table literal has its own inferred type as well as its declared type.
++                    auto expected = module->astExpectedTypes.find(table);
++                    if (!isSameTable(ty, referencedTy) && !(expected && isSameTable(ty, *expected)))
++                        continue;
+                     for (const auto& item : table->items)
+                     {
+                         if (item.key)
+                         {
+                             if (auto propName = item.key->as<Luau::AstExprConstantString>())
+                             {
+-                                if (propName->value.data == property.value())
++                                if (std::string_view(propName->value.data, propName->value.size) == *property)
+                                     references.push_back(Reference{moduleName, item.key->location});
+                             }
+                         }
+@@ -270,7 +276,7 @@ std::vector<Reference> WorkspaceFolder::findAllTableReferences(
+                         {
+                             if (prop.name.value == *property)
+                             {
+-                                references.push_back(Reference{moduleName, prop.location});
++                                references.push_back(Reference{moduleName, prop.location, true});
+                                 break;
+                             }
+                         }
+@@ -291,8 +297,10 @@ std::vector<Reference> WorkspaceFolder::findAllTableReferences(
+         {
+             if (prop.location)
+             {
+-                auto reference = Reference{Luau::getDefinitionModuleName(baseTy).value_or(ttv->definitionModuleName), prop.location.value()};
+-                if (!contains(references, reference))
++                auto reference = Reference{Luau::getDefinitionModuleName(baseTy).value_or(ttv->definitionModuleName), prop.location.value(), true};
++                if (auto it = std::find(references.begin(), references.end(), reference); it != references.end())
++                    it->isDeclaration = true;
++                else
+                     references.push_back(reference);
+             }
+         }
+@@ -307,26 +315,24 @@ std::vector<Reference> WorkspaceFolder::findAllTypeReferences(
+ {
+     std::vector<Reference> result;
+
+-    // Handle the module the type is declared in
++    checkStrict(moduleName, cancellationToken);
++    throwIfCancelled(cancellationToken);
++    auto module = getModule(moduleName, /* forAutocomplete: */ true);
+     auto sourceModule = frontend.getSourceModule(moduleName);
+-    if (!sourceModule)
++    if (!sourceModule || !module || !module->hasModuleScope())
+         return {};
+
++    auto root = module->getModuleScope();
++    auto declaration = root->typeAliasNameLocations.find(typeName);
++    if (declaration == root->typeAliasNameLocations.end() || !root->exportedTypeBindings.count(typeName))
++        return {};
++
++    result.emplace_back(Reference{moduleName, declaration->second, true});
+     auto references = findTypeReferences(*sourceModule, typeName, std::nullopt);
+     result.reserve(references.size() + 1);
+     for (auto& location : references)
+-        result.emplace_back(Reference{moduleName, location});
+-
+-    // Find the actual declaration location
+-    checkStrict(moduleName, cancellationToken);
+-    throwIfCancelled(cancellationToken);
+-    auto module = getModule(moduleName, /* forAutocomplete: */ true);
+-    if (!module)
+-        return {};
+-
+-    if (auto location = module->getModuleScope()->typeAliasNameLocations.find(typeName);
+-        location != module->getModuleScope()->typeAliasNameLocations.end())
+-        result.emplace_back(Reference{moduleName, location->second});
++        if (findTypeBindingScope(*module, typeName, location.begin) == root)
++            result.emplace_back(Reference{moduleName, location});
+
+     // Find all cross-module references
+     auto reverseDependencies = findReverseDependencies(moduleName);
+@@ -341,42 +347,46 @@ std::vector<Reference> WorkspaceFolder::findAllTypeReferences(
+         throwIfCancelled(cancellationToken);
+         auto sourceModule = frontend.getSourceModule(dependencyModuleName);
+         auto module = getModule(dependencyModuleName, /* forAutocomplete: */ true);
+-        if (sourceModule)
++        if (sourceModule && module)
+         {
+-            // Find the import name used
+-            Luau::Name importName;
+-            for (const auto& [name, mod] : module->getModuleScope()->importedModules)
++            std::unordered_map<const Luau::AstLocal*, bool> imports;
++            for (const auto& [type, _] : module->astResolvedTypes)
+             {
+-                if (mod == moduleName)
+-                {
+-                    importName = name;
+-                    break;
+-                }
++                auto ref = type->as<Luau::AstTypeReference>();
++                if (!ref || !ref->prefix || ref->name.value != typeName)
++                    continue;
++                auto [it, inserted] = imports.try_emplace(ref->prefixLocal);
++                if (inserted || !ref->prefixLocal)
++                    it->second = lookupTypeImport(frontend, *sourceModule, *module, *ref) == moduleName;
++                if (it->second)
++                    result.emplace_back(Reference{dependencyModuleName, ref->nameLocation});
+             }
+-
+-            if (importName.empty())
+-                continue;
+-
+-            auto references = findTypeReferences(*sourceModule, typeName, importName);
+-            result.reserve(result.size() + references.size());
+-            for (auto& location : references)
+-                result.emplace_back(Reference{dependencyModuleName, location});
+         }
+     }
+
+     return result;
+ }
+
+-static std::vector<lsp::Location> processReferences(WorkspaceFileResolver& fileResolver, const std::vector<Reference>& references)
++static std::vector<lsp::Location> processReferences(WorkspaceFileResolver& fileResolver, std::vector<Reference>& references, bool includeDeclaration)
+ {
+     std::vector<lsp::Location> result{};
+
+-    for (const auto& reference : references)
+-    {
+-        if (auto refTextDocument = fileResolver.getOrCreateTextDocumentFromModuleName(reference.moduleName))
++    // Keep the declaration first for identical spans and only read each closed file once.
++    std::sort(references.begin(), references.end(), [](const Reference& a, const Reference& b) {
++        if (a == b)
++            return a.isDeclaration > b.isDeclaration;
++        return std::tie(a.moduleName, a.location.begin, a.location.end) < std::tie(b.moduleName, b.location.begin, b.location.end);
++    });
++    references.erase(std::unique(references.begin(), references.end()), references.end());
++    for (size_t i = 0; i < references.size();)
++    {
++        const auto& moduleName = references[i].moduleName;
++        auto document = fileResolver.getOrCreateTextDocumentFromModuleName(moduleName);
++        while (i < references.size() && references[i].moduleName == moduleName)
+         {
+-            result.emplace_back(lsp::Location{refTextDocument->uri(),
+-                {refTextDocument->convertPosition(reference.location.begin), refTextDocument->convertPosition(reference.location.end)}});
++            const auto& reference = references[i++];
++            if (document && (includeDeclaration || !reference.isDeclaration))
++                result.emplace_back(lsp::Location{document->uri(), document->convertLocation(reference.location)});
+         }
+     }
+
+@@ -388,6 +398,7 @@ class FindTypeParameterUsages : public Luau::AstVisitor
+ {
+     Luau::AstName name;
+     bool initialNode = true;
++    bool includeDeclaration;
+
+     bool visit(class Luau::AstType* node) override
+     {
+@@ -402,33 +413,37 @@ class FindTypeParameterUsages : public Luau::AstVisitor
+         return true;
+     }
+
+-    bool visit(class Luau::AstTypeFunction* node) override
++    // A nested declaration of the same parameter shadows the outer one.
++    template<typename T>
++    bool visitGenerics(T* node)
+     {
+-        // Check to see the type parameter has not been redefined
+         for (auto t : node->generics)
+         {
+-            if (t->name == name)
+-            {
+-                if (initialNode)
+-                    result.emplace_back(t->location);
+-                else
+-                    return false;
+-            }
++            if (t->name != name)
++                continue;
++            if (!initialNode)
++                return false;
++            if (includeDeclaration)
++                result.emplace_back(t->location);
+         }
+         for (auto t : node->genericPacks)
+         {
+-            if (t->name == name)
+-            {
+-                if (initialNode)
+-                    result.emplace_back(t->location);
+-                else
+-                    return false;
+-            }
++            if (t->name != name)
++                continue;
++            if (!initialNode)
++                return false;
++            if (includeDeclaration)
++                result.emplace_back(t->location);
+         }
+         initialNode = false;
+         return true;
+     }
+
++    bool visit(class Luau::AstTypeFunction* node) override
++    {
++        return visitGenerics(node);
++    }
++
+     bool visit(class Luau::AstTypePack* node) override
+     {
+         return true;
+@@ -445,31 +460,18 @@ class FindTypeParameterUsages : public Luau::AstVisitor
+
+     bool visit(class Luau::AstStatTypeAlias* node) override
+     {
+-        for (auto t : node->generics)
+-            if (t->name == name)
+-                result.emplace_back(t->location);
+-        for (auto t : node->genericPacks)
+-            if (t->name == name)
+-                result.emplace_back(t->location);
+-        initialNode = false;
+-        return true;
++        return visitGenerics(node);
+     }
+
+     bool visit(class Luau::AstExprFunction* node) override
+     {
+-        for (auto t : node->generics)
+-            if (t->name == name)
+-                result.emplace_back(t->location);
+-        for (auto t : node->genericPacks)
+-            if (t->name == name)
+-                result.emplace_back(t->location);
+-        initialNode = false;
+-        return true;
++        return visitGenerics(node);
+     }
+
+ public:
+-    explicit FindTypeParameterUsages(Luau::AstName name)
++    FindTypeParameterUsages(Luau::AstName name, bool includeDeclaration)
+         : name(name)
++        , includeDeclaration(includeDeclaration)
+     {
+     }
+     std::vector<Luau::Location> result;
+@@ -479,7 +481,8 @@ public:
+ // Determines whether the name matches a type reference in one of the provided generics
+ // If so, we find the usages inside of that node
+ bool handleIfTypeReferenceByName(Luau::AstNode* node, Luau::AstArray<Luau::AstGenericType*> generics,
+-    Luau::AstArray<Luau::AstGenericTypePack*> genericPacks, Luau::AstName name, std::vector<lsp::Location>& result, const TextDocument* textDocument)
++    Luau::AstArray<Luau::AstGenericTypePack*> genericPacks, Luau::AstName name, std::vector<lsp::Location>& result,
++    const TextDocument* textDocument, bool includeDeclaration)
+ {
+     bool isTypeReference = false;
+     for (const auto t : generics)
+@@ -501,7 +504,7 @@ bool handleIfTypeReferenceByName(Luau::AstNode* node, Luau::AstArray<Luau::AstGe
+     if (!isTypeReference)
+         return false;
+
+-    FindTypeParameterUsages visitor(name);
++    FindTypeParameterUsages visitor(name, includeDeclaration);
+     node->visit(&visitor);
+
+     for (auto& location : visitor.result)
+@@ -515,7 +518,7 @@ bool handleIfTypeReferenceByName(Luau::AstNode* node, Luau::AstArray<Luau::AstGe
+ // If so, we find the usages inside of that node
+ bool handleIfTypeReferenceByPosition(Luau::AstNode* node, Luau::AstArray<Luau::AstGenericType*> generics,
+     Luau::AstArray<Luau::AstGenericTypePack*> genericPacks, Luau::Position position, std::vector<lsp::Location>& result,
+-    const TextDocument* textDocument)
++    const TextDocument* textDocument, bool includeDeclaration)
+ {
+     Luau::AstName name;
+     bool isTypeReference = false;
+@@ -540,7 +543,7 @@ bool handleIfTypeReferenceByPosition(Luau::AstNode* node, Luau::AstArray<Luau::A
+     if (!isTypeReference)
+         return false;
+
+-    FindTypeParameterUsages visitor(name);
++    FindTypeParameterUsages visitor(name, includeDeclaration);
+     node->visit(&visitor);
+
+     for (auto& location : visitor.result)
+@@ -598,41 +601,41 @@ lsp::ReferenceResult WorkspaceFolder::references(const lsp::ReferenceParams& par
+
+     std::vector<lsp::Location> result{};
+
++    const bool includeDeclaration = params.context.includeDeclaration;
+     auto module = getModule(moduleName, /* forAutocomplete: */ true);
++    if (!module)
++        return std::nullopt;
+
+     if (symbol)
+     {
+-        // Check if symbol was a returned symbol
+-        // We currently only handle returned functions and tables
+-        // TODO: maybe we can cover more cases if we generalise this to be AST-based rather than type based?
+-        // (we could track usages of local vars, cross-module track usages of X in `local X = require()`)
+-        auto scope = Luau::findScopeAtPosition(*module, position);
+-        if (auto ty = scope->lookup(symbol))
+-        {
+-            auto followedTy = Luau::follow(*ty);
+-            if (typeIsReturned(module->returnType, followedTy))
+-            {
+-                std::vector<Reference> references;
+-                if (Luau::get<Luau::FunctionType>(followedTy))
+-                    references = findAllFunctionReferences(followedTy, cancellationToken);
+-                else if (Luau::get<Luau::TableType>(followedTy))
+-                    references = findAllTableReferences(followedTy, cancellationToken);
++        // Use lexical identity in this file, even when the module returns a primitive
++        // or a table literal. Type equality cannot identify the name being referenced.
++        std::optional<Luau::Location> declaration;
++        if (symbol.local)
++            declaration = symbol.local->location;
++        else if (auto binding = Luau::findBindingAtPosition(*module, *sourceModule, position))
++            declaration = binding->location;
+
+-                return processReferences(fileResolver, references);
+-            }
+-        }
++        std::vector<Reference> references;
++        for (const auto& location : findSymbolReferences(*sourceModule, symbol))
++            references.push_back({moduleName, location, declaration && location == *declaration});
+
+-        // Search for usages of a local or global symbol
+-        auto references = findSymbolReferences(*sourceModule, symbol);
+-
+-        result.reserve(references.size());
+-        for (auto& location : references)
++        // Returned functions and tables can additionally have users in importing files.
++        auto scope = Luau::findScopeAtPosition(*module, position);
++        if (auto ty = scope ? scope->lookup(symbol) : std::nullopt; ty && typeIsReturned(module->returnType, *ty))
+         {
+-            result.emplace_back(
+-                lsp::Location{params.textDocument.uri, {textDocument->convertPosition(location.begin), textDocument->convertPosition(location.end)}});
++            auto followedTy = Luau::follow(*ty);
++            std::vector<Reference> external;
++            if (Luau::get<Luau::FunctionType>(followedTy))
++                external = findAllFunctionReferences(followedTy, cancellationToken);
++            else if (Luau::get<Luau::TableType>(followedTy))
++                external = findAllTableReferences(followedTy, cancellationToken);
++            for (const auto& reference : external)
++                if (reference.moduleName != moduleName)
++                    references.push_back(reference);
+         }
+
+-        return result;
++        return processReferences(fileResolver, references, includeDeclaration);
+     }
+
+     // Search for a property
+@@ -644,7 +647,7 @@ lsp::ReferenceResult WorkspaceFolder::references(const lsp::ReferenceParams& par
+             {
+                 auto parentTy = Luau::follow(*possibleParentTy);
+                 auto references = findAllTableReferences(parentTy, cancellationToken, indexName->index.value);
+-                return processReferences(fileResolver, references);
++                return processReferences(fileResolver, references, includeDeclaration);
+             }
+         }
+         else if (auto constantString = expr->as<Luau::AstExprConstantString>())
+@@ -656,14 +659,22 @@ lsp::ReferenceResult WorkspaceFolder::references(const lsp::ReferenceParams& par
+                 auto parent = ancestry.at(ancestry.size() - 2);
+                 if (auto tbl = parent->as<Luau::AstExprTable>())
+                 {
+-                    if (auto possibleTableTy = module->astTypes.find(tbl))
++                    if (std::none_of(tbl->items.begin(), tbl->items.end(), [constantString](const auto& item) {
++                            return item.key == constantString;
++                        }))
++                        return std::nullopt;
++
++                    Luau::Name property(constantString->value.data, constantString->value.size);
++                    auto possibleTableTy = module->astTypes.find(tbl);
++                    if (auto expected = module->astExpectedTypes.find(tbl); expected && !lookupProp(Luau::follow(*expected), property).empty())
++                        possibleTableTy = expected;
++                    if (possibleTableTy)
+                     {
+-                        auto references = findAllTableReferences(
+-                            Luau::follow(*possibleTableTy), cancellationToken, Luau::Name(constantString->value.data, constantString->value.size));
+-                        return processReferences(fileResolver, references);
++                        auto references = findAllTableReferences(Luau::follow(*possibleTableTy), cancellationToken, property);
++                        return processReferences(fileResolver, references, includeDeclaration);
+                     }
+                 }
+-                else if (auto indexExpr = parent->as<Luau::AstExprIndexExpr>())
++                else if (auto indexExpr = parent->as<Luau::AstExprIndexExpr>(); indexExpr && indexExpr->index == constantString)
+                 {
+                     // Handle bracket notation: x["propertyName"]
+                     if (auto possibleParentTy = module->astTypes.find(indexExpr->expr))
+@@ -671,7 +682,7 @@ lsp::ReferenceResult WorkspaceFolder::references(const lsp::ReferenceParams& par
+                         auto parentTy = Luau::follow(*possibleParentTy);
+                         auto references =
+                             findAllTableReferences(parentTy, cancellationToken, Luau::Name(constantString->value.data, constantString->value.size));
+-                        return processReferences(fileResolver, references);
++                        return processReferences(fileResolver, references, includeDeclaration);
+                     }
+                 }
+             }
+@@ -683,40 +694,43 @@ lsp::ReferenceResult WorkspaceFolder::references(const lsp::ReferenceParams& par
+     if (!node)
+         return std::nullopt;
+
+-    if (auto typeDefinition = node->as<Luau::AstStatTypeAlias>())
+-    {
+-        // Check to see whether the position was actually the type parameter: "S" in `type State<S> = ...`
+-        if (handleIfTypeReferenceByPosition(typeDefinition, typeDefinition->generics, typeDefinition->genericPacks, position, result, textDocument))
++    // Match the defining scope as well as the spelling. A nested alias or a
++    // function type parameter can shadow a module-level type with the same name.
++    auto typeReferences = [&](const Luau::Name& name) {
++        auto binding = findTypeBindingScope(*module, name, position);
++        if (binding && binding->exportedTypeBindings.count(name))
+         {
+-            return result;
++            auto references = findAllTypeReferences(moduleName, name, cancellationToken);
++            return processReferences(fileResolver, references, includeDeclaration);
+         }
+
+-        if (typeDefinition->exported)
++        std::vector<lsp::Location> locations;
++        if (includeDeclaration && binding)
+         {
+-            // Type may potentially be used in other files, so we need to handle this globally
+-            auto references = findAllTypeReferences(moduleName, typeDefinition->name.value, cancellationToken);
+-            return processReferences(fileResolver, references);
++            if (auto it = binding->typeAliasNameLocations.find(name); it != binding->typeAliasNameLocations.end())
++                locations.emplace_back(lsp::Location{params.textDocument.uri, textDocument->convertLocation(it->second)});
+         }
+-        else
+-        {
+-            // Include all usages of the type
+-            auto references = findTypeReferences(*sourceModule, typeDefinition->name.value, std::nullopt);
+-            result.reserve(references.size() + 1);
+-            for (auto& location : references)
+-                result.emplace_back(lsp::Location{
+-                    params.textDocument.uri, {textDocument->convertPosition(location.begin), textDocument->convertPosition(location.end)}});
+-
+-
+-            // Include the type definition
+-            result.emplace_back(lsp::Location{params.textDocument.uri, {textDocument->convertPosition(typeDefinition->nameLocation.begin),
+-                                                                           textDocument->convertPosition(typeDefinition->nameLocation.end)}});
++        for (auto& location : findTypeReferences(*sourceModule, name, std::nullopt))
++            if (findTypeBindingScope(*module, name, location.begin) == binding)
++                locations.emplace_back(lsp::Location{params.textDocument.uri, textDocument->convertLocation(location)});
++        return locations;
++    };
+
++    if (auto typeDefinition = node->as<Luau::AstStatTypeAlias>())
++    {
++        // Check to see whether the position was actually the type parameter: "S" in `type State<S> = ...`
++        if (handleIfTypeReferenceByPosition(
++                typeDefinition, typeDefinition->generics, typeDefinition->genericPacks, position, result, textDocument, includeDeclaration))
++        {
+             return result;
+         }
++
++        if (typeDefinition->nameLocation.containsClosed(position))
++            return typeReferences(typeDefinition->name.value);
+     }
+     else if (auto reference = node->as<Luau::AstTypeReference>())
+     {
+-        if (auto prefix = reference->prefix)
++        if (reference->prefix)
+         {
+             // If the cursor is specifically over the prefix (e.g. `jecs` in `jecs.Entity<Player>`) and it
+             // resolves to a known local, treat it the same as any other reference to that local.
+@@ -725,16 +739,15 @@ lsp::ReferenceResult WorkspaceFolder::references(const lsp::ReferenceParams& par
+                 auto references = findSymbolReferences(*sourceModule, Luau::Symbol(reference->prefixLocal));
+                 result.reserve(references.size());
+                 for (auto& location : references)
+-                    result.emplace_back(lsp::Location{
+-                        params.textDocument.uri, {textDocument->convertPosition(location.begin), textDocument->convertPosition(location.end)}});
++                    if (includeDeclaration || location != reference->prefixLocal->location)
++                        result.emplace_back(lsp::Location{params.textDocument.uri, textDocument->convertLocation(location)});
+                 return result;
+             }
+
+-            if (auto importedModuleName = module->getModuleScope()->importedModules.find(prefix.value().value);
+-                importedModuleName != module->getModuleScope()->importedModules.end())
++            if (auto importedModuleName = lookupTypeImport(frontend, *sourceModule, *module, *reference))
+             {
+-                auto references = findAllTypeReferences(importedModuleName->second, reference->name.value, cancellationToken);
+-                return processReferences(fileResolver, references);
++                auto references = findAllTypeReferences(*importedModuleName, reference->name.value, cancellationToken);
++                return processReferences(fileResolver, references, includeDeclaration);
+             }
+
+             return std::nullopt;
+@@ -747,19 +760,20 @@ lsp::ReferenceResult WorkspaceFolder::references(const lsp::ReferenceParams& par
+             {
+                 if (auto typeAlias = (*it)->as<Luau::AstStatTypeAlias>())
+                 {
+-                    if (handleIfTypeReferenceByName(typeAlias, typeAlias->generics, typeAlias->genericPacks, reference->name, result, textDocument))
++                    if (handleIfTypeReferenceByName(
++                            typeAlias, typeAlias->generics, typeAlias->genericPacks, reference->name, result, textDocument, includeDeclaration))
+                         return result;
+                     break;
+                 }
+                 else if (auto typeFunction = (*it)->as<Luau::AstTypeFunction>())
+                 {
+                     if (handleIfTypeReferenceByName(
+-                            typeFunction, typeFunction->generics, typeFunction->genericPacks, reference->name, result, textDocument))
++                            typeFunction, typeFunction->generics, typeFunction->genericPacks, reference->name, result, textDocument, includeDeclaration))
+                         return result;
+                 }
+                 else if (auto func = (*it)->as<Luau::AstExprFunction>())
+                 {
+-                    if (handleIfTypeReferenceByName(func, func->generics, func->genericPacks, reference->name, result, textDocument))
++                    if (handleIfTypeReferenceByName(func, func->generics, func->genericPacks, reference->name, result, textDocument, includeDeclaration))
+                         return result;
+                     break;
+                 }
+@@ -770,39 +784,20 @@ lsp::ReferenceResult WorkspaceFolder::references(const lsp::ReferenceParams& par
+                 }
+             }
+
+-            auto references = findTypeReferences(*sourceModule, reference->name.value, std::nullopt);
+-            result.reserve(references.size() + 1);
+-            for (auto& location : references)
+-                result.emplace_back(lsp::Location{
+-                    params.textDocument.uri, {textDocument->convertPosition(location.begin), textDocument->convertPosition(location.end)}});
+-
+-            // Find the actual declaration location
+-            auto scope = Luau::findScopeAtPosition(*module, position);
+-            while (scope)
+-            {
+-                if (auto location = scope->typeAliasNameLocations.find(reference->name.value); location != scope->typeAliasNameLocations.end())
+-                {
+-                    result.emplace_back(lsp::Location{params.textDocument.uri,
+-                        {textDocument->convertPosition(location->second.begin), textDocument->convertPosition(location->second.end)}});
+-                    break;
+-                }
+-
+-                scope = scope->parent;
+-            }
+-
+-            return result;
++            return typeReferences(reference->name.value);
+         }
+     }
+     else if (auto typeFunction = node->as<Luau::AstTypeFunction>())
+     {
+-        if (handleIfTypeReferenceByPosition(typeFunction, typeFunction->generics, typeFunction->genericPacks, position, result, textDocument))
++        if (handleIfTypeReferenceByPosition(
++                typeFunction, typeFunction->generics, typeFunction->genericPacks, position, result, textDocument, includeDeclaration))
+         {
+             return result;
+         }
+     }
+     else if (auto func = node->as<Luau::AstExprFunction>())
+     {
+-        if (handleIfTypeReferenceByPosition(func, func->generics, func->genericPacks, position, result, textDocument))
++        if (handleIfTypeReferenceByPosition(func, func->generics, func->genericPacks, position, result, textDocument, includeDeclaration))
+         {
+             return result;
+         }
+@@ -816,7 +811,7 @@ lsp::ReferenceResult WorkspaceFolder::references(const lsp::ReferenceParams& par
+                 if (prop.location.containsClosed(position))
+                 {
+                     auto references = findAllTableReferences(Luau::follow(*possibleTableTy), cancellationToken, prop.name.value);
+-                    return processReferences(fileResolver, references);
++                    return processReferences(fileResolver, references, includeDeclaration);
+                 }
+             }
+         }
 diff --git a/src/operations/Rename.cpp b/src/operations/Rename.cpp
-index f56c04f..c966090 100644
+index f56c04f..e761edb 100644
 --- a/src/operations/Rename.cpp
 +++ b/src/operations/Rename.cpp
 @@ -2,6 +2,8 @@
@@ -640,8 +1792,131 @@ index f56c04f..c966090 100644
 
  static std::optional<Luau::Binding> getBinding(
      const WorkspaceFolder* workspaceFolder, const Luau::ModuleName& moduleName, const Luau::Position& position)
-@@ -147,5 +149,16 @@ lsp::RenameResult WorkspaceFolder::rename(const lsp::RenameParams& params, const
-         result.changes.at(reference.uri).emplace_back(lsp::TextEdit{editRange, params.newName});
+@@ -67,6 +69,16 @@ std::vector<lsp::Location> getReferencesForRenaming(
+     }
+     else
+     {
++        if (auto node = findNodeOrTypeAtPositionClosed(*sourceModule, position))
++        {
++            if (auto type = node->as<Luau::AstTypeReference>(); type && !type->prefix)
++            {
++                auto module = workspaceFolder->getModule(moduleName, /* forAutocomplete: */ true);
++                if (!module || !findTypeBindingScope(*module, type->name.value, position))
++                    throw JsonRpcException(lsp::ErrorCode::RequestFailed, "Cannot rename a type without a local declaration");
++            }
++        }
++
+         // Use findAllReferences to determine locations
+         lsp::ReferenceParams referenceParams{};
+         referenceParams.textDocument = params.textDocument;
+@@ -76,57 +88,39 @@ std::vector<lsp::Location> getReferencesForRenaming(
+     }
+ }
+
+-/// Checks if the given location refers to a quoted string literal that needs range adjustment during rename.
+-/// If so, returns an adjusted range that excludes the quotes (so the edit replaces only the content inside).
+-/// For table keys, only adjusts if it's bracket notation (General kind), not shorthand syntax.
+-static std::optional<lsp::Range> getAdjustedRangeIfQuotedString(WorkspaceFolder* workspaceFolder, const lsp::Location& location)
++// Property references in expressions and type annotations cover the string token.
++// Keep its delimiters, including every '=' in a Lua long bracket string.
++static lsp::Range getRenameRange(const TextDocument* document, lsp::Range range)
+ {
+-    auto moduleName = workspaceFolder->fileResolver.getModuleName(location.uri);
+-    auto sourceModule = workspaceFolder->frontend.getSourceModule(moduleName);
+-    auto textDocument = workspaceFolder->fileResolver.getOrCreateTextDocumentFromModuleName(moduleName);
+-    if (!sourceModule || !textDocument)
+-        return std::nullopt;
++    const std::string token = document->getText(range);
++    if (token.size() < 2)
++        return range;
+
+-    auto position = textDocument->convertPosition(location.range.start);
+-
+-    auto ancestry = Luau::findAstAncestryOfPosition(*sourceModule, position, /* includeTypes= */ false);
+-    if (ancestry.size() < 2)
+-        return std::nullopt;
+-
+-    auto node = ancestry.back();
+-    auto constantString = node->as<Luau::AstExprConstantString>();
+-    if (!constantString)
+-        return std::nullopt;
+-
+-    // Check if this string is a table key - if so, we need to verify it's bracket notation (General kind)
+-    auto parent = ancestry.at(ancestry.size() - 2);
+-    if (auto table = parent->as<Luau::AstExprTable>())
++    size_t width = 1;
++    if (token.front() == '[')
+     {
+-        for (const auto& item : table->items)
+-        {
+-            if (item.key == node)
+-            {
+-                if (item.kind != Luau::AstExprTable::Item::Kind::General)
+-                    return std::nullopt;
+-                break;
+-            }
+-        }
++        const auto second = token.find_first_not_of('=', 1);
++        if (second == std::string::npos || token[second] != '[' || token.size() < 2 * (second + 1))
++            return range;
++        width = second + 1;
+     }
++    else if ((token.front() != '"' && token.front() != '\'' && token.front() != '`') || token.front() != token.back())
++        return range;
+
+-    return lsp::Range{{location.range.start.line, location.range.start.character + 1}, {location.range.end.line, location.range.end.character - 1}};
++    if (range.end.character < width)
++        return range;
++    if (width > 1 && (token[width] == '\n' || token[width] == '\r'))
++        range.start = {range.start.line + 1, 0}; // The first newline is ignored by Lua.
++    else
++        range.start.character += width;
++    range.end.character -= width;
++    return range;
+ }
+
+ lsp::RenameResult WorkspaceFolder::rename(const lsp::RenameParams& params, const LSPCancellationToken& cancellationToken)
+ {
+-    // Verify the new name is valid (is an identifier)
+-    if (params.newName.length() == 0)
+-        throw JsonRpcException(lsp::ErrorCode::RequestFailed, "The new name must be a valid identifier");
+-    if (!isalpha(params.newName.at(0)) && params.newName.at(0) != '_')
+-        throw JsonRpcException(lsp::ErrorCode::RequestFailed, "The new name must be a valid identifier starting with a character or underscore");
+-
+-    if (!Luau::isIdentifier(params.newName))
+-        throw JsonRpcException(
+-            lsp::ErrorCode::RequestFailed, "The new name must be a valid identifier composed of characters, digits, and underscores only");
++    if (!isLuaIdentifier(params.newName))
++        throw JsonRpcException(lsp::ErrorCode::RequestFailed, "The new name must be a valid Lua identifier, excluding reserved words");
+
+     auto references = getReferencesForRenaming(this, params, cancellationToken);
+     if (references.empty())
+@@ -134,18 +128,30 @@ lsp::RenameResult WorkspaceFolder::rename(const lsp::RenameParams& params, const
+
+     lsp::WorkspaceEdit result{};
+
+-    for (const auto& reference : references)
++    for (size_t i = 0; i < references.size();)
+     {
+-        if (result.changes.find(reference.uri) == result.changes.end())
+-            result.changes.insert_or_assign(reference.uri, std::vector<lsp::TextEdit>{});
+-
+-        // For quoted strings (bracket notation), adjust range to exclude quotes
+-        lsp::Range editRange = reference.range;
+-        if (auto adjustedRange = getAdjustedRangeIfQuotedString(this, reference))
+-            editRange = *adjustedRange;
+-
+-        result.changes.at(reference.uri).emplace_back(lsp::TextEdit{editRange, params.newName});
++        const auto& uri = references[i].uri;
++        auto document = fileResolver.getOrCreateTextDocumentFromModuleName(fileResolver.getModuleName(uri));
++        if (!document)
++            throw JsonRpcException(lsp::ErrorCode::RequestFailed, "Cannot read document for rename: " + uri.toString());
++        auto& edits = result.changes[uri];
++        while (i < references.size() && references[i].uri == uri)
++        {
++            edits.emplace_back(lsp::TextEdit{getRenameRange(*document, references[i].range), params.newName});
++            ++i;
++        }
      }
 
 +    // Lowered compound bit assignments can visit the same source operand twice.
@@ -689,10 +1964,47 @@ index 1a80b7e..8f83f51 100644
      std::vector<size_t> result{};
      result.reserve(tokens.size() * 5); // Each token will take up 5 slots in the result
 diff --git a/src/operations/SignatureHelp.cpp b/src/operations/SignatureHelp.cpp
-index 8e92296..3049ae6 100644
+index 8e92296..ba8df2c 100644
 --- a/src/operations/SignatureHelp.cpp
 +++ b/src/operations/SignatureHelp.cpp
-@@ -79,9 +79,17 @@ std::optional<lsp::SignatureHelp> WorkspaceFolder::signatureHelp(
+@@ -1,16 +1,28 @@
+ #include "LSP/Workspace.hpp"
+
+ #include "Luau/AstQuery.h"
++#include "Luau/Lexer.h"
+ #include "Luau/Normalize.h"
+ #include "Luau/Unifier.h"
+ #include "Luau/OverloadResolver.h"
+ #include "LSP/LuauExt.hpp"
+ #include "LSP/DocumentationParser.hpp"
++#include <string_view>
+
+ LUAU_FASTINT(LuauTypeInferRecursionLimit)
+ LUAU_FASTINT(LuauTypeInferIterationLimit)
+ LUAU_FASTFLAG(LuauSolverV2)
+
++// Signature label offsets are always UTF-16, even for clients using UTF-8 document positions.
++static size_t utf16LabelLength(std::string_view text)
++{
++    size_t units = 0;
++    for (unsigned char c : text)
++        if ((c & 0xc0) != 0x80)
++            units += c >= 0xf0 ? 2 : 1;
++    return units;
++}
++
+ // Taken from Luau/Autocomplete.cpp
+ static bool checkOverloadMatch(Luau::TypePackId subTp, Luau::TypePackId superTp, Luau::NotNull<Luau::Scope> scope, Luau::TypeArena* typeArena,
+     Luau::NotNull<Luau::BuiltinTypes> builtinTypes)
+@@ -73,22 +85,39 @@ std::optional<lsp::SignatureHelp> WorkspaceFolder::signatureHelp(
+         return std::nullopt;
+
+     auto module = getModule(moduleName, /* forAutocomplete: */ true);
++    if (!module)
++        return std::nullopt;
+     auto ancestry = Luau::findAstAncestryOfPosition(*sourceModule, position);
+     auto scope = Luau::findScopeAtPosition(*module, position);
+
      if (ancestry.size() == 0 || !scope)
          return std::nullopt;
  
@@ -713,6 +2025,126 @@ index 8e92296..3049ae6 100644
  
      if (!candidate)
          return std::nullopt;
+
+     // FIXME: should not be necessary if the `ty` has the doc symbol attached to it
+-    auto documentationSymbol = Luau::getDocumentationSymbolAtPosition(
+-        *sourceModule, *module, {candidate->func->location.end.line, candidate->func->location.end.column - 1});
++    auto functionPosition = candidate->func->location.end;
++    if (functionPosition.column > 0)
++        --functionPosition.column;
++    auto documentationSymbol = Luau::getDocumentationSymbolAtPosition(*sourceModule, *module, functionPosition);
++    if (candidate->func->is<Luau::AstExprIndexExpr>())
++    {
++        if (auto props = lookupIndexProp(*module, candidate->func); props.size() == 1 && props.front().property.documentationSymbol)
++            documentationSymbol = props.front().property.documentationSymbol;
++    }
+     size_t activeParameter = 0;
+
+     // Use the position to determine which parameter is active
+@@ -98,6 +127,17 @@ std::optional<lsp::SignatureHelp> WorkspaceFolder::signatureHelp(
+             break;
+         activeParameter++;
+     }
++    // Between arguments, stay on the preceding parameter until its comma is typed.
++    // Let the lexer skip comments, which can contain their own commas.
++    if (activeParameter > 0 && (activeParameter == candidate->args.size || position < candidate->args.data[activeParameter]->location.begin))
++    {
++        auto previousEnd = candidate->args.data[activeParameter - 1]->location.end;
++        auto gap = textDocument->getText(textDocument->convertLocation({previousEnd, position}));
++        Luau::Lexer lexer(gap.data(), gap.size(), *sourceModule->names);
++        lexer.setSkipComments(true);
++        if (lexer.next().type != ',')
++            --activeParameter;
++    }
+     auto it = module->astTypes.find(candidate->func);
+     if (!it)
+         return std::nullopt;
+@@ -149,7 +189,20 @@ std::optional<lsp::SignatureHelp> WorkspaceFolder::signatureHelp(
+         std::vector<lsp::ParameterInformation> parameters{};
+         auto it = Luau::begin(ftv->argTypes);
+         size_t idx = 0;
+-        size_t previousParamPos = label.find('('); // start search at start of parameter list, not earlier
++        // Search in UTF-8 and convert only new text to UTF-16 as we advance through the label.
++        std::string_view bytes = label;
++        size_t cursor = 0;
++        size_t units = 0;
++        auto parameterLabel = [&](const std::string& text) -> std::variant<std::string, std::vector<size_t>>
++        {
++            const auto start = bytes.find(text, cursor == 0 ? bytes.find('(') : cursor);
++            if (start == std::string_view::npos)
++                return text;
++            const size_t begin = units + utf16LabelLength(bytes.substr(cursor, start - cursor));
++            units = begin + utf16LabelLength(text);
++            cursor = start + text.size();
++            return std::vector{begin, units};
++        };
+
+         // Use the same ToStringOptions as toStringNamedFunction so that type names (including
+         // module-qualified ones like "second.foo") are resolved identically in both the full label
+@@ -176,23 +229,12 @@ std::optional<lsp::SignatureHelp> WorkspaceFolder::signatureHelp(
+             // Compute the label
+             // We attempt to search for the position in the string for this label, and if we don't find it,
+             // then we give up and just use the string label
+-            std::variant<std::string, std::vector<size_t>> paramLabel;
+             std::string labelString;
+             if (idx < ftv->argNames.size() && ftv->argNames[idx] && ftv->argNames[idx]->name != "_")
+                 labelString = ftv->argNames[idx]->name + ": ";
+             labelString += Luau::toString(*it, typeStringOpts);
+
+-            auto position = label.find(labelString, previousParamPos);
+-            if (position != std::string::npos)
+-            {
+-                auto length = labelString.size();
+-                previousParamPos = position + length;
+-                paramLabel = std::vector{position, position + length};
+-            }
+-            else
+-                paramLabel = labelString;
+-
+-            parameters.push_back(lsp::ParameterInformation{paramLabel, parameterDocumentation});
++            parameters.push_back(lsp::ParameterInformation{parameterLabel(labelString), parameterDocumentation});
+         }
+
+         // Handle varargs
+@@ -210,7 +252,6 @@ std::optional<lsp::SignatureHelp> WorkspaceFolder::signatureHelp(
+                 // Compute the label
+                 // We attempt to search for the position in the string for this label, and if we don't find it,
+                 // then we give up and just use the string label
+-                std::variant<std::string, std::vector<size_t>> paramLabel;
+                 std::string labelString = "...: ";
+
+                 if (vtp)
+@@ -218,17 +259,7 @@ std::optional<lsp::SignatureHelp> WorkspaceFolder::signatureHelp(
+                 else
+                     labelString += Luau::toString(*tp, typeStringOpts);
+
+-                auto position = label.find(labelString, previousParamPos);
+-                if (position != std::string::npos)
+-                {
+-                    auto length = labelString.size();
+-                    previousParamPos = position + length;
+-                    paramLabel = std::vector{position, position + length};
+-                }
+-                else
+-                    paramLabel = labelString;
+-
+-                parameters.push_back(lsp::ParameterInformation{paramLabel, parameterDocumentation});
++                parameters.push_back(lsp::ParameterInformation{parameterLabel(labelString), parameterDocumentation});
+             }
+         }
+
+@@ -261,7 +292,10 @@ std::optional<lsp::SignatureHelp> WorkspaceFolder::signatureHelp(
+         }
+     }
+
+-    lsp::SignatureHelp help = lsp::SignatureHelp{signatures, activeSignature.value_or(0), activeParameter};
++    const size_t selected = activeSignature.value_or(0);
++    if (selected < signatures.size())
++        activeParameter = signatures[selected].activeParameter.value_or(activeParameter);
++    lsp::SignatureHelp help = lsp::SignatureHelp{signatures, selected, activeParameter};
+     platform->handleSignatureHelp(*textDocument, *sourceModule, position, help);
+
+     return help;
 diff --git a/src/platform/LSPPlatform.cpp b/src/platform/LSPPlatform.cpp
 index d1e1b6f..3b8be38 100644
 --- a/src/platform/LSPPlatform.cpp
@@ -745,16 +2177,18 @@ index d1e1b6f..3b8be38 100644
  
      auto luauConfig = fileResolver->getConfig(context->name, limits);
 diff --git a/src/platform/StringRequireSuggester.cpp b/src/platform/StringRequireSuggester.cpp
-index bd9c040..3183ed6 100644
+index bd9c040..1ec770b 100644
 --- a/src/platform/StringRequireSuggester.cpp
 +++ b/src/platform/StringRequireSuggester.cpp
-@@ -2,8 +2,132 @@
+@@ -2,8 +2,155 @@
  #include "Luau/FileResolver.h"
  #include "Platform/StringRequireSuggester.hpp"
  #include "LSP/Workspace.hpp"
 +#include "LSP/Utils.hpp"
  #include "LuauFileUtils.hpp"
 
++#include <cctype>
++
 +RuntimeModulePaths::RuntimeModulePaths(WorkspaceFileResolver& resolver, const Uri& script)
 +    : base(script.parent())
 +    , resolver(resolver)
@@ -819,11 +2253,25 @@ index bd9c040..3183ed6 100644
 +    return expandModulePath(pattern, name) == filename ? std::optional(name) : std::nullopt;
 +}
 +
++// VS Code scores fuzzy matches. Reject only impossible ASCII subsequences here,
++// before looking up file metadata, and leave Unicode matching to the editor.
++static bool mayMatchModule(std::string_view name, std::string_view lowerQuery)
++{
++    for (unsigned char c : name)
++    {
++        if (lowerQuery.empty() || c >= 128)
++            return true;
++        if (std::tolower(c) == lowerQuery.front())
++            lowerQuery.remove_prefix(1);
++    }
++    return lowerQuery.empty();
++}
++
 +Luau::RequireSuggestions RuntimeModulePaths::suggest(const std::string& path, const WorkspaceFolder& workspace) const
 +{
 +    const auto separator = path.find_last_of("./\\");
 +    const std::string prefix = path.substr(0, separator + 1);
-+    const std::string typed = path.substr(prefix.size());
++    const auto query = toLower(path.substr(prefix.size()));
 +    const auto moduleDir = moduleDirectoryPath(prefix);
 +    Luau::RequireSuggestions results;
 +    std::unordered_set<std::string> files, folders;
@@ -847,30 +2295,37 @@ index bd9c040..3183ed6 100644
 +        if (added && directory.isDirectory())
 +            Luau::FileUtils::traverseDirectory(directory.fsPath(), [&](const std::string& child) {
 +                auto uri = Uri::file(child);
-+                if (!workspace.isIgnoredFileForAutoImports(uri))
-+                    children.emplace_back(uri.filename(), uri.isDirectory());
++                auto filename = uri.filename();
++                if (mayMatchModule(filename, query) && !workspace.isIgnoredFile(uri))
++                    children.emplace_back(std::move(filename), uri.isDirectory());
 +            });
 +
 +        for (const auto& [filename, isDirectory] : children)
 +        {
-+            if (!Luau::startsWith(filename, fixedPrefix + typed))
++            // Only the template prefix is literal. The editor filters the typed part using filterText.
++            if (!Luau::startsWith(filename, fixedPrefix))
 +                continue;
 +            if (isDirectory)
 +            {
 +                // A directory can also be the beginning of a longer module name.
 +                const auto child = filename.substr(fixedPrefix.size());
-+                if (!child.empty() && child.find('.') == std::string::npos)
++                if (!child.empty() && child.find('.') == std::string::npos && mayMatchModule(child, query))
 +                    folders.insert(child);
 +            }
-+            auto name = matchModuleComponent(component, filename);
-+            if (!name || name->find('.') != std::string::npos || !Luau::startsWith(*name, typed) || files.count(*name))
++            // A direct file match is already verified by the directory listing.
++            if (isDirectory != (end != std::string::npos))
 +                continue;
-+            const auto target = root.resolvePath(expandModulePath(pattern, moduleDir + *name));
-+            if (resolver.getTextDocument(target) || target.isFile())
++            auto name = matchModuleComponent(component, filename);
++            if (!name || name->find('.') != std::string::npos || !mayMatchModule(*name, query) || files.count(*name))
++                continue;
++            if (isDirectory)
 +            {
-+                files.insert(*name);
-+                results.push_back({*name, prefix + *name, {"File"}});
++                const auto target = root.resolvePath(expandModulePath(pattern, moduleDir + *name));
++                if ((!resolver.getTextDocument(target) && !target.isFile()) || workspace.isIgnoredFile(target))
++                    continue;
 +            }
++            files.insert(*name);
++            results.push_back({*name, prefix + *name, {"File"}});
 +        }
 +    }
 +    for (const auto& name : folders)
@@ -881,7 +2336,7 @@ index bd9c040..3183ed6 100644
  
  std::string FileRequireNode::getLabel() const
  {
-@@ -52,6 +176,8 @@ std::unique_ptr<Luau::RequireNode> FileRequireNode::resolvePathToNode(const std:
+@@ -52,6 +199,8 @@ std::unique_ptr<Luau::RequireNode> FileRequireNode::resolvePathToNode(const std:
      else
          relativeNodeUri = basePath->resolvePath(requireString);
 
@@ -890,7 +2345,27 @@ index bd9c040..3183ed6 100644
      return std::make_unique<FileRequireNode>(relativeNodeUri, relativeNodeUri.isDirectory(), workspaceFolder);
  }
 
-@@ -105,3 +231,25 @@ std::unique_ptr<Luau::RequireNode> StringRequireSuggester::getNode(const Luau::M
+@@ -65,14 +214,11 @@ std::vector<std::unique_ptr<Luau::RequireNode>> FileRequireNode::getChildren() c
+             [&](auto& path)
+             {
+                 auto childUri = Uri::file(path);
+-                if ((childUri.isFile() && !isInitLuauFile(childUri)) || childUri.isDirectory())
+-                {
+-                    if (workspaceFolder->isIgnoredFileForAutoImports(childUri))
+-                        return;
+-
+-                    std::string fileName = childUri.filename();
+-                    results.emplace_back(std::make_unique<FileRequireNode>(childUri, childUri.isDirectory(), workspaceFolder));
+-                }
++                const bool directory = childUri.isDirectory();
++                if (!directory && ((childUri.extension() != ".lua" && childUri.extension() != ".luau") || isInitLuauFile(childUri) || !childUri.isFile()))
++                    return;
++                if (!workspaceFolder->isIgnoredFile(childUri))
++                    results.emplace_back(std::make_unique<FileRequireNode>(childUri, directory, workspaceFolder));
+             });
+     }
+
+@@ -105,3 +251,25 @@ std::unique_ptr<Luau::RequireNode> StringRequireSuggester::getNode(const Luau::M
 
      return nullptr;
  }

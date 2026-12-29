@@ -340,8 +340,6 @@ declare extern type EnumKeyEventTypeItems with
     read KeyboardCharacterSkill3KeyUp: EnumKeyEventType
     read KeyboardCharacterSkill4KeyDown: EnumKeyEventType
     read KeyboardCharacterSkill4KeyUp: EnumKeyEventType
-    read KeyboardNoneDown: EnumKeyEventType
-    read KeyboardNoneUp: EnumKeyEventType
     read ControllerCraftspersonKey1Down: EnumKeyEventType
     read ControllerCraftspersonKey1Up: EnumKeyEventType
     read ControllerCraftspersonKey2Down: EnumKeyEventType
@@ -390,8 +388,6 @@ declare extern type EnumKeyEventTypeItems with
     read ControllerMenuConfirmKeyUp: EnumKeyEventType
     read ControllerMenuBackKeyDown: EnumKeyEventType
     read ControllerMenuBackKeyUp: EnumKeyEventType
-    read ControllerNoneDown: EnumKeyEventType
-    read ControllerNoneUp: EnumKeyEventType
 end
 
 declare extern type EnumKeyboardKeyCode extends EnumItem with end
@@ -655,7 +651,7 @@ declare extern type ClientUIBaseControl with
     function RemoveNavigationEventListeners(self, eventType: EnumControllerNavigationEventType): ()
     function RemoveAllNavigationEventListeners(self): ()
     function SetControllerNavigation(self, navigationDir: EnumControllerNavigationDir, navigationMode: EnumControllerNavigationMode, navigationTarget: ClientUIBaseControl?): ()
-    function GetControllerNavigation(self, navigationDir: EnumControllerNavigationDir): (EnumControllerNavigationMode, ClientUIBaseControl)
+    function GetControllerNavigation(self, navigationDir: EnumControllerNavigationDir): (EnumControllerNavigationMode, ClientUIBaseControl?)
 end
 
 declare extern type ColorValue with end

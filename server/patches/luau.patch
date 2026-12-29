@@ -13,22 +13,67 @@ index b43e203..ada9b17 100644
 
  struct FileResolver
 diff --git a/Analysis/src/AutocompleteCore.cpp b/Analysis/src/AutocompleteCore.cpp
-index b62fa53..ac4d852 100644
+index b62fa53..49b319f 100644
 --- a/Analysis/src/AutocompleteCore.cpp
 +++ b/Analysis/src/AutocompleteCore.cpp
-@@ -1905,6 +1905,12 @@ static std::optional<AutocompleteEntryMap> autocompleteStringParams(
+@@ -1905,6 +1905,20 @@ static std::optional<AutocompleteEntryMap> autocompleteStringParams(
          {
              if (tag == kRequireTagName && fileResolver)
              {
-+                // A completion replaces the whole string, but only the prefix before the cursor
-+                // selects the directory. Byte columns map directly into ordinary unescaped strings.
-+                const auto& loc = nodes.back()->location;
-+                if (candidateString && loc.begin.line == loc.end.line && loc.begin < position && position < loc.end &&
-+                    loc.end.column - loc.begin.column == candidateString->size() + 2)
-+                    candidateString->resize(position.column - loc.begin.column - 1);
++                // Only text before the cursor selects the directory. Raw strings can have
++                // variable-width delimiters. Escaped strings do not map directly to byte columns.
++                const auto* literal = nodes.back()->as<AstExprConstantString>();
++                if (candidateString && literal && literal->location.begin.line == literal->location.end.line)
++                {
++                    const auto& loc = literal->location;
++                    const size_t width = loc.end.column - loc.begin.column;
++                    if (width == candidateString->size() + 2 || literal->quoteStyle == AstExprConstantString::QuoteStyle::QuotedRaw)
++                    {
++                        const size_t start = loc.begin.column + (width - candidateString->size()) / 2;
++                        if (position.column >= start && position.column < start + candidateString->size())
++                            candidateString->resize(position.column - start);
++                    }
++                }
                  return convertRequireSuggestionsToAutocompleteEntryMap(fileResolver->getRequireSuggestions(module->name, candidateString));
              }
              if (std::optional<AutocompleteEntryMap> ret = callback(tag, getMethodContainingExternType(module, candidate->func), candidateString))
+diff --git a/Analysis/src/BuiltinDefinitions.cpp b/Analysis/src/BuiltinDefinitions.cpp
+index b8d3891..5c84c83 100644
+--- a/Analysis/src/BuiltinDefinitions.cpp
++++ b/Analysis/src/BuiltinDefinitions.cpp
+@@ -1293,7 +1293,7 @@ TypeId makeStringMetatable(NotNull<BuiltinTypes> builtinTypes, SolverMode mode)
+         {"len", {makeFunction(*arena, stringType, {}, {}, {}, {}, {numberType}, /* checked */ true)}},
+         {"lower", {stringToStringType}},
+         {"match", {matchFunc}},
+-        {"rep", {makeFunction(*arena, stringType, {}, {}, {numberType}, {}, {stringType}, /* checked */ true)}},
++        {"rep", {makeFunction(*arena, stringType, {}, {}, {numberType, optionalString}, {}, {stringType}, /* checked */ true)}},
+         {"reverse", {stringToStringType}},
+         {"sub", {makeFunction(*arena, stringType, {}, {}, {numberType, optionalNumber}, {}, {stringType}, /* checked */ true)}},
+         {"upper", {stringToStringType}},
+diff --git a/Analysis/src/FragmentAutocomplete.cpp b/Analysis/src/FragmentAutocomplete.cpp
+index dba9d4e..e8174ce 100644
+--- a/Analysis/src/FragmentAutocomplete.cpp
++++ b/Analysis/src/FragmentAutocomplete.cpp
+@@ -557,6 +557,11 @@ std::optional<FragmentParseResult> parseFragment(
+
+     Position startPos = result.fragmentSelectionRegion.begin;
+     Position endPos = fragmentEndPosition.value_or(result.fragmentSelectionRegion.end);
++    std::vector<AstNode*> fabricatedAncestry = findAncestryAtPositionForAutocomplete(mostRecentParse, cursorPos);
++    // Preserve the complete member range for replacements in the middle of a name.
++    if (!fragmentEndPosition && endPos == cursorPos && !fabricatedAncestry.empty())
++        if (auto index = fabricatedAncestry.back()->as<AstExprIndexName>(); index && index->indexLocation.contains(cursorPos))
++            endPos = index->indexLocation.end;
+
+     auto [offsetStart, parseLength] = getDocumentOffsets(src, startPos, endPos);
+     const char* srcStart = src.data() + offsetStart;
+@@ -576,7 +581,6 @@ std::optional<FragmentParseResult> parseFragment(
+     if (p.root == nullptr)
+         return std::nullopt;
+
+-    std::vector<AstNode*> fabricatedAncestry = findAncestryAtPositionForAutocomplete(mostRecentParse, cursorPos);
+     std::vector<AstNode*> fragmentAncestry = findAncestryAtPositionForAutocomplete(p.root, cursorPos);
+
+     // Computes the accurate ancestry and then replaces the nodes that correspond to the fragment ancestry
 diff --git a/Analysis/src/Linter.cpp b/Analysis/src/Linter.cpp
 index 60f569e..cf8d7cd 100644
 --- a/Analysis/src/Linter.cpp
@@ -230,7 +275,7 @@ index 72c2ee1..556e909 100644
      // It uses the same logic as Lua stock lexer; the resulting string is later converted
      // to a number with proper verification.
 diff --git a/Ast/src/Parser.cpp b/Ast/src/Parser.cpp
-index 9aba25a..c6389d2 100644
+index 9aba25a..d5dc1ca 100644
 --- a/Ast/src/Parser.cpp
 +++ b/Ast/src/Parser.cpp
 @@ -6,6 +6,7 @@
@@ -359,7 +404,34 @@ index 9aba25a..c6389d2 100644
      if (std::optional<AstExprBinary::Op> op = parseCompoundOp(lexer.current()))
          return parseCompoundAssignment(expr, *op);
  
-@@ -3541,6 +3620,80 @@ std::optional<AstExprUnary::Op> Parser::parseUnaryOp(const Lexeme& l)
+@@ -2854,7 +2933,7 @@ AstType* Parser::parseTableType(bool inDeclarationContext)
+                 if (options.storeCstData)
+                     std::tie(style, blockDepth) = extractStringDetails();
+
+-                Position stringPosition = lexer.current().location.begin;
++                const Location stringLocation = lexer.current().location;
+                 AstArray<char> sourceString;
+                 std::optional<AstArray<char>> chars = parseCharArray(options.storeCstData ? &sourceString : nullptr);
+
+@@ -2870,7 +2949,7 @@ AstType* Parser::parseTableType(bool inDeclarationContext)
+
+                 if (chars && !containsNull)
+                 {
+-                    props.push_back(AstTableProp{AstName(chars->data), begin.location, type, access, accessLocation});
++                    props.push_back(AstTableProp{AstName(chars->data), stringLocation, type, access, accessLocation});
+                     if (options.storeCstData)
+                     {
+                         CstExprTable::Separator separator = tableSeparator();
+@@ -2883,7 +2962,7 @@ AstType* Parser::parseTableType(bool inDeclarationContext)
+                                 separator,
+                                 separator != CstExprTable::Separator::Missing ? lexer.current().location.begin : Position::missing(),
+                                 allocator.alloc<CstExprConstantString>(sourceString, style, blockDepth),
+-                                stringPosition
++                                stringLocation.begin
+                             }
+                         );
+                     }
+@@ -3541,6 +3620,99 @@ std::optional<AstExprUnary::Op> Parser::parseUnaryOp(const Lexeme& l)
          return std::nullopt;
  }
  
@@ -388,8 +460,8 @@ index 9aba25a..c6389d2 100644
 +    return {ch == '&' ? "band" : "bor", ch == '&' ? 6u : 4u, assign, assign};
 +}
 +
-+// Adjacent f<<T>>(...) is an explicit Luau type application. Look ahead only
-+// when the first token could start a type; ordinary numeric shifts take the fast path.
++// Preserve adjacent f<<T>>(...) type applications without treating chained
++// shifts such as x<<(n+1)>>(m) as type arguments.
 +bool Parser::isExplicitTypeCall(const Position& calleeEnd) const
 +{
 +    if (lexer.current().type != '<' || calleeEnd != lexer.current().location.begin)
@@ -399,13 +471,33 @@ index 9aba25a..c6389d2 100644
 +        return false;
 +    unsigned int depth = 2;
 +    unsigned int brackets = 0;
++    unsigned int typeofParens = 0;
 +    for (;;)
 +    {
 +        const auto& token = probe.next();
 +        if (token.type == Lexeme::Eof)
 +            return false;
-+        // typeof expressions can contain literals, comparisons and function bodies.
-+        // Only inspect angle brackets and expression boundaries outside nested delimiters.
++        // Only typeof(...) allows arbitrary expressions inside a type, including nested calls.
++        if (typeofParens)
++        {
++            if (token.type == '(')
++                ++typeofParens;
++            else if (token.type == ')')
++                --typeofParens;
++            continue;
++        }
++        if (token.type == Lexeme::Name && probe.lookahead().type == '(')
++        {
++            if (AstName(token.name) != "typeof")
++                return false;
++            probe.next();
++            typeofParens = 1;
++            continue;
++        }
++        if (token.type == Lexeme::Number || token.type == '+' || token.type == '-' || token.type == '*' || token.type == '/' ||
++            token.type == Lexeme::FloorDiv || token.type == '%' || token.type == '^' || token.type == '#' || token.type == Lexeme::Dot2)
++            return false;
++
 +        if (token.type == '(' || token.type == '{' || token.type == '[')
 +            ++brackets;
 +        else if (token.type == ')' || token.type == '}' || token.type == ']')
@@ -420,8 +512,7 @@ index 9aba25a..c6389d2 100644
 +            ++depth;
 +        else if (token.type == '>' && --depth == 0)
 +            return probe.next().type == '(';
-+        else if (token.type == Lexeme::Number || token.type == '=' ||
-+                 token.type == ';' || token.type == Lexeme::ReservedLocal || token.type == Lexeme::ReservedReturn)
++        else if (token.type == '=' || token.type == ';' || token.type == Lexeme::ReservedLocal || token.type == Lexeme::ReservedReturn)
 +            return false;
 +    }
 +}
@@ -440,7 +531,7 @@ index 9aba25a..c6389d2 100644
  std::optional<AstExprBinary::Op> Parser::parseBinaryOp(const Lexeme& l)
  {
      if (l.type == '+')
-@@ -3661,14 +3814,14 @@ std::optional<AstExprBinary::Op> Parser::checkBinaryConfusables(const BinaryOpPr
+@@ -3661,14 +3833,14 @@ std::optional<AstExprBinary::Op> Parser::checkBinaryConfusables(const BinaryOpPr
  AstExpr* Parser::parseExpr(unsigned int limit)
  {
      static const BinaryOpPriority binaryPriority[] = {
@@ -463,7 +554,7 @@ index 9aba25a..c6389d2 100644
          {3, 3},  // inequality
          {3, 3},  // equality
          {3, 3},  // '<'
-@@ -3686,7 +3839,7 @@ AstExpr* Parser::parseExpr(unsigned int limit)
+@@ -3686,7 +3858,7 @@ AstExpr* Parser::parseExpr(unsigned int limit)
      // this handles recursive calls to parseSubExpr/parseExpr
      incrementRecursionCounter("expression");
  
@@ -472,7 +563,7 @@ index 9aba25a..c6389d2 100644
  
      Location start = lexer.current().location;
  
-@@ -3697,7 +3850,13 @@ AstExpr* Parser::parseExpr(unsigned int limit)
+@@ -3697,7 +3869,13 @@ AstExpr* Parser::parseExpr(unsigned int limit)
      if (!uop)
          uop = checkUnaryConfusables();
  
@@ -487,7 +578,7 @@ index 9aba25a..c6389d2 100644
      {
          Position opPosition = lexer.current().location.begin;
          nextLexeme();
-@@ -3714,26 +3873,36 @@ AstExpr* Parser::parseExpr(unsigned int limit)
+@@ -3714,26 +3892,36 @@ AstExpr* Parser::parseExpr(unsigned int limit)
      }
  
      // expand while operators have priorities higher than `limit'
@@ -543,7 +634,7 @@ index 9aba25a..c6389d2 100644
  
          // note: while the parser isn't recursive here, we're generating recursive structures of unbounded depth
          incrementRecursionCounter("expression");
-@@ -3854,7 +4023,7 @@ AstExpr* Parser::parsePrimaryExpr(bool asStatement)
+@@ -3854,7 +4042,7 @@ AstExpr* Parser::parsePrimaryExpr(bool asStatement)
          {
              expr = parseFunctionArgs(expr, false);
          }
@@ -552,7 +643,7 @@ index 9aba25a..c6389d2 100644
          {
              expr = parseExplicitTypeInstantiationExpr(start, *expr);
          }
-@@ -3933,7 +4102,7 @@ AstExpr* Parser::parseAssertionExpr()
+@@ -3933,7 +4121,7 @@ AstExpr* Parser::parseAssertionExpr()
      Location start = lexer.current().location;
      AstExpr* expr = parseSimpleExpr();
 
@@ -561,7 +652,7 @@ index 9aba25a..c6389d2 100644
      {
          Position opPosition = lexer.current().location.begin;
          nextLexeme();
-@@ -4046,7 +4215,7 @@ static ConstantNumberParseResult parseDouble(double& result, const char* data)
+@@ -4046,7 +4234,7 @@ static ConstantNumberParseResult parseDouble(double& result, const char* data)
          return parseInteger(result, data + 2, 2);
 
      // hexadecimal literal
