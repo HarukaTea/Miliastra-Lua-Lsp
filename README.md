@@ -1,15 +1,17 @@
-<img src="images/miliastra-lua.png" alt="千星奇域 Lua LSP 图标" width="64" height="64">
+<img src="docs/miliastra-lua.png" alt="千星奇域 Lua LSP 图标" width="64" height="64">
 
-# 千星奇域 Lua LSP
+# 千星奇域 Lua LSP (Miliastra Wonderland Lua LSP)
 
-一个 VS Code 扩展，让你写原神千星奇域脚本时更顺手：
+面向原神千星奇域（千星沙箱 / Genshin Impact Miliastra Wonderland UGC）脚本开发的 VS Code（VSCode）Lua 语言服务扩展，让你写千星奇域脚本时更顺手：
+
+> Lua Language Server (LSP) VS Code extension for **Genshin Impact Miliastra Wonderland (UGC)** — providing runtime API completion, Chinese docs on hover, cross-file `require` go-to-definition, and optional strict type checking.
 
 - **自动补全**：输入 `game.` 就会列出所有可用的 API，控件方法和枚举值也能补全。
 - **中文说明**：鼠标停在函数上，就能看到中文解释和参数类型。
 - **跳转定义**：按 **F12** 跳到 `require` 进来的模块里看定义。
 - **找错**：语法写错会立刻标红；需要的话，还能检查参数类型对不对。
 
-![script 方法补全与中文 API 说明](images/script-completion.png)
+![script 方法补全与中文 API 说明](docs/script-completion.png)
 
 ## 安装
 

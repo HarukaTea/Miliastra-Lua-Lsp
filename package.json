@@ -223,7 +223,7 @@
 	"engines": {
 		"vscode": "^1.74.0"
 	},
-	"icon": "images/miliastra-lua.png",
+	"icon": "docs/miliastra-lua.png",
 	"keywords": [
 		"Lua",
 		"IntelliSense",

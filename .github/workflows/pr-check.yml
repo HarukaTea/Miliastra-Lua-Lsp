@@ -1,0 +1,42 @@
+name: PR Check
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  pr-title:
+    name: Conventional PR Title
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate PR title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          node -e '
+            const title = (process.env.PR_TITLE || "").trim();
+            const pattern = /^(feat|fix|docs|refactor|perf|test|chore|ci|build|style|revert)(\([a-zA-Z0-9._\/-]+\))?!?: \S+/;
+            if (!pattern.test(title)) {
+              console.error(`Invalid PR title: "${title}"`);
+              console.error("Expected format: <type>: <description> (e.g. feat: 支持新控件 API 补全 / fix(definitions): 修正签名)");
+              process.exit(1);
+            }
+            console.log(`PR title OK: "${title}"`);
+          '
+
+  verify:
+    name: Test & Compile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run compile

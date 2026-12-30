@@ -2,6 +2,7 @@
 /client/node_modules/
 /client/out/*.map
 /.build/
+/.vscode/
 /server/native/
 /server/bin/
 /server/log/
