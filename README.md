@@ -2,7 +2,7 @@
 
 # 千星奇域 Lua LSP (Miliastra Wonderland Lua LSP)
 
-面向原神千星奇域（千星沙箱 / Genshin Impact Miliastra Wonderland UGC）脚本开发的 VS Code（VSCode）Lua 语言服务扩展，让你写千星奇域脚本时更顺手：
+面向原神千星奇域脚本开发的 VS Code Lua 语言服务扩展，让你写千星奇域脚本时更顺手：
 
 > Lua Language Server (LSP) VS Code extension for **Genshin Impact Miliastra Wonderland (UGC)** — providing runtime API completion, Chinese docs on hover, cross-file `require` go-to-definition, and optional strict type checking.
 
