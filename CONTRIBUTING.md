@@ -27,11 +27,11 @@
 | 想改什么 | 去哪里改 |
 | --- | --- |
 | API 名称、参数、返回值、控件继承关系或枚举 | [千星奇域类型定义](server/definitions/miliastra.d.luau) |
-| 鼠标悬停时显示的中文说明 | [中文 API 文档](server/definitions/zh-cn.json) |
+| 鼠标悬停时显示的 API 说明 | [中文 API 文档](server/definitions/zh-cn.json)与 [英文 API 文档](server/definitions/en.json) |
 | 扩展设置、语言服务怎么启动、状态栏 | [扩展清单](package.json)和 [VS Code 客户端](client/src/extension.ts) |
 | 模块查找、错误提示或位运算解析 | [语言服务补丁](server/patches/luau-lsp.patch)和 [Luau 解析器补丁](server/patches/luau.patch) |
 
-添加新 API 时，签名和中文说明**都要补**。举个例子：`ClientUIBaseControl.SetVisible` 的签名写在类型定义文件的控件声明里；它的中文说明写在 JSON 里，键名是 `@miliastra/globaltype/ClientUIBaseControl.SetVisible`。
+添加新 API 时，签名与中英文说明**都要补**。举个例子：`ClientUIBaseControl.SetVisible` 的签名写在类型定义文件的控件声明里；它的说明分别写在 `zh-cn.json` 和 `en.json` 里，键名是 `@miliastra/globaltype/ClientUIBaseControl.SetVisible`。
 
 ## 在本地跑起来
 

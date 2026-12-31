@@ -22,8 +22,8 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
@@ -32,7 +32,7 @@ jobs:
       - run: npm run build:server
       - run: npx --yes @vscode/vsce@3.6.2 package --target ${{ matrix.target }} --out miliastra-${{ matrix.target }}.vsix
       - run: python scripts/check-vsix.py miliastra-${{ matrix.target }}.vsix
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: miliastra-${{ matrix.target }}
           path: miliastra-${{ matrix.target }}.vsix

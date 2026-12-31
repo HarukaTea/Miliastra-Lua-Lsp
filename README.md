@@ -2,12 +2,14 @@
 
 # 千星奇域 Lua LSP (Miliastra Wonderland Lua LSP)
 
+**中文** | [English](README.en.md)
+
 面向原神千星奇域脚本开发的 VS Code Lua 语言服务扩展，让你写千星奇域脚本时更顺手：
 
-> Lua Language Server (LSP) VS Code extension for **Genshin Impact Miliastra Wonderland (UGC)** — providing runtime API completion, Chinese docs on hover, cross-file `require` go-to-definition, and optional strict type checking.
+> Lua Language Server (LSP) VS Code extension for **Genshin Impact Miliastra Wonderland (UGC)** — providing runtime API completion, Chinese & English docs on hover, cross-file `require` go-to-definition, and optional strict type checking.
 
 - **自动补全**：输入 `game.` 就会列出所有可用的 API，控件方法和枚举值也能补全。
-- **中文说明**：鼠标停在函数上，就能看到中文解释和参数类型。
+- **中英文说明**：鼠标停在函数上，就能看到中文或英文解释与参数类型（自动识别语言，也可在设置里手动切换）。
 - **跳转定义**：按 **F12** 跳到 `require` 进来的模块里看定义。
 - **找错**：语法写错会立刻标红；需要的话，还能检查参数类型对不对。
 
@@ -94,6 +96,16 @@ panel:SetVisible(true)
   }
 }
 ```
+
+## 文档语言（中文 / English）
+
+API 悬停说明与扩展提示支持简体中文和英文，默认由 `miliastraLsp.locale`（`auto`）自动选择：
+
+- VS Code 界面为中文时使用中文；
+- VS Code 界面为英文、但系统区域为中文时，仍优先使用中文；
+- 其他语言环境默认使用英文。
+
+想手动固定语言，在 VS Code 设置里把 `miliastraLsp.locale` 设为 `zh-cn` 或 `en` 即可，语言服务会自动重启并立即生效。
 
 ## 其他语法支持
 
