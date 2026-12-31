@@ -1,18 +1,37 @@
+# Repository & IDE metadata
 .github/**
 .vscode/**
+.gitignore
+.gitattributes
+CONTRIBUTING.md
+TODO-LIST
+package-lock.json
+*.vsix
+
+# Build, test & source files
 .build/**
 scripts/**
 client/src/**
 client/node_modules/**
 client/tsconfig.json
-client/out/*.map
+**/*.ts
+**/*.map
+
+# Unused server & doc assets
 server/bin/**
 server/log/**
 server/patches/**
-node_modules/typescript/**
-node_modules/@types/**
-**/*.ts
-.gitignore
-.gitattributes
-CONTRIBUTING.md
-package-lock.json
+docs/*.ico
+
+# Trim non-runtime files from bundled node_modules
+node_modules/**/.github/**
+node_modules/**/.travis.yml
+node_modules/**/README*
+node_modules/**/test/**
+node_modules/**/example/**
+node_modules/**/bin/**
+node_modules/**/lib/browser/**
+node_modules/**/lib/esm/**
+node_modules/**/browser.js
+node_modules/**/metaModel.schema.json
+node_modules/**/range.bnf
