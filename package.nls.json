@@ -1,6 +1,6 @@
 {
 	"displayName": "Miliastra Wonderland Lua LSP",
-	"description": "Lua language server for Genshin Impact Miliastra Wonderland, providing runtime API completion, go-to-definition, hover docs, and type diagnostics.",
+	"description": "Lua language server for Genshin Impact Miliastra Wonderland (千星奇域), providing runtime API completion, go-to-definition, hover docs, and type diagnostics.",
 	"config.title": "Miliastra Wonderland Lua LSP",
 	"config.color.mode": "Coloring mode.",
 	"config.color.mode.Grammar": "Grammar-based syntax highlighting.",
