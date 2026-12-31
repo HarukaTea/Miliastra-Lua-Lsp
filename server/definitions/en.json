@@ -1,0 +1,2045 @@
+{
+  "@miliastra/global/Color": {
+    "documentation": "Creates a color from 0–255 RGBA components. Alpha `a` may be omitted or nil, defaulting to 255 (opaque)."
+  },
+  "@miliastra/global/Enum": {
+    "documentation": "Namespace for all enumerations."
+  },
+  "@miliastra/global/game": {
+    "documentation": "Global table provided by the client runtime. All functions below are called with dot notation."
+  },
+  "@miliastra/global/math.isinf": {
+    "documentation": "Returns whether the number is positive or negative infinity."
+  },
+  "@miliastra/global/math.isnan": {
+    "documentation": "Returns whether the number is NaN."
+  },
+  "@miliastra/global/math.maxinteger": {
+    "documentation": "Maximum value of the Lua integer type."
+  },
+  "@miliastra/global/math.mininteger": {
+    "documentation": "Minimum value of the Lua integer type."
+  },
+  "@miliastra/global/math.tointeger": {
+    "documentation": "Converts a value to an integer if possible; otherwise returns nil."
+  },
+  "@miliastra/global/math.type": {
+    "documentation": "Returns \"integer\" or \"float\" for numbers; returns nil for non-numbers."
+  },
+  "@miliastra/global/math.ult": {
+    "documentation": "Compares two integers as unsigned integers and returns whether m < n."
+  },
+  "@miliastra/global/printerr": {
+    "documentation": "Writes the supplied values to the error log without throwing a Lua error or blocking execution."
+  },
+  "@miliastra/global/script": {
+    "documentation": "Current script instance."
+  },
+  "@miliastra/globaltype/ClientUIAnimationControl.PlayAnimation": {
+    "documentation": "Plays the UI animation."
+  },
+  "@miliastra/globaltype/ClientUIAnimationControl.StopAnimation": {
+    "documentation": "Stops the UI animation."
+  },
+  "@miliastra/globaltype/ClientUIAnimationControl.animationId": {
+    "documentation": "UI animation ID."
+  },
+  "@miliastra/globaltype/ClientUIAnimationControl.layer": {
+    "documentation": "UI animation layer."
+  },
+  "@miliastra/globaltype/ClientUIAnimationControl.playSoundEffect": {
+    "documentation": "Whether to play the animation sound effect."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.AddKeyEventListener": {
+    "documentation": "Registers a listener for the specified key event. The callback must return a boolean: true marks the event as handled so other keys in the same container do not respond; false leaves it unhandled. Pass the same callback reference when removing."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.AddNavigationEventListener": {
+    "documentation": "Registers a controller navigation event listener."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.FindChild": {
+    "documentation": "Finds a descendant UI control by path."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.GetAnchorMax": {
+    "documentation": "Gets the maximum anchor."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.GetAnchorMin": {
+    "documentation": "Gets the minimum anchor."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.GetAnchoredPosition": {
+    "documentation": "Gets the anchored position."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.GetChild": {
+    "documentation": "Gets a direct child UI control by name."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.GetChildren": {
+    "documentation": "Gets all direct child UI controls."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.GetControllerNavigation": {
+    "documentation": "Returns the controller navigation mode and target control for the given direction. The second return value may be nil if no target is specified."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.GetLocalRotation": {
+    "documentation": "Gets the local rotation."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.GetLocalScale": {
+    "documentation": "Gets the local scale."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.GetPivot": {
+    "documentation": "Gets the pivot."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.GetScript": {
+    "documentation": "Gets a mounted script by its Script Mapping ID."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.GetScriptByPath": {
+    "documentation": "Gets a mounted script by its path."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.GetScripts": {
+    "documentation": "Gets all scripts mounted on this UI control."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.GetSiblingIndex": {
+    "documentation": "Gets the sibling order index."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.GetSizeDelta": {
+    "documentation": "Gets the size delta (width and height)."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.RemoveAllKeyEventListeners": {
+    "documentation": "Removes all key event listeners."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.RemoveAllNavigationEventListeners": {
+    "documentation": "Removes all controller navigation event listeners."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.RemoveKeyEventListener": {
+    "documentation": "Removes the listener for the specified key event and callback. Must pass the same callback reference used when registering; callback returns boolean."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.RemoveKeyEventListeners": {
+    "documentation": "Removes all listeners for the specified key event."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.RemoveNavigationEventListener": {
+    "documentation": "Removes the specified controller navigation event listener and callback."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.RemoveNavigationEventListeners": {
+    "documentation": "Removes all listeners for the specified controller navigation event."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.SetActive": {
+    "documentation": "Sets the active state; when false, script logic stops running."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.SetAnchorMax": {
+    "documentation": "Sets the maximum anchor."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.SetAnchorMin": {
+    "documentation": "Sets the minimum anchor."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.SetAnchoredPosition": {
+    "documentation": "Sets the anchored position."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.SetAsFirstSibling": {
+    "documentation": "Moves the control to the first sibling position."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.SetAsLastSibling": {
+    "documentation": "Moves the control to the last sibling position."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.SetControllerNavigation": {
+    "documentation": "Sets controller navigation for the specified direction; target may be nil."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.SetLocalRotation": {
+    "documentation": "Sets the local rotation."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.SetLocalScale": {
+    "documentation": "Sets the local scale."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.SetPivot": {
+    "documentation": "Sets the pivot."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.SetSiblingIndex": {
+    "documentation": "Sets the sibling order index."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.SetSizeDelta": {
+    "documentation": "Sets the size delta (width and height)."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.SetVisible": {
+    "documentation": "Sets visibility only without stopping script logic."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.active": {
+    "documentation": "Active state of the UI control."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.activeInHierarchy": {
+    "documentation": "Whether the UI control is active in the hierarchy."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.alive": {
+    "documentation": "Whether the UI control is alive."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.anchorMaxX": {
+    "documentation": "Maximum anchor X (Tweenable)."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.anchorMaxY": {
+    "documentation": "Maximum anchor Y (Tweenable)."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.anchorMinX": {
+    "documentation": "Minimum anchor X (Tweenable)."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.anchorMinY": {
+    "documentation": "Minimum anchor Y (Tweenable)."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.anchoredPositionX": {
+    "documentation": "Anchored position X (Tweenable)."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.anchoredPositionY": {
+    "documentation": "Anchored position Y (Tweenable)."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.canControllerFocus": {
+    "documentation": "Whether the control can be focused by controller navigation."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.id": {
+    "documentation": "Runtime instance ID of the UI control."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.localRotationX": {
+    "documentation": "Local rotation X (Tweenable)."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.localRotationY": {
+    "documentation": "Local rotation Y (Tweenable)."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.localRotationZ": {
+    "documentation": "Local rotation Z (Tweenable)."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.localScaleX": {
+    "documentation": "Local scale X (Tweenable)."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.localScaleY": {
+    "documentation": "Local scale Y (Tweenable)."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.localScaleZ": {
+    "documentation": "Local scale Z (Tweenable)."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.name": {
+    "documentation": "Name of the UI control."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.parent": {
+    "documentation": "Parent UI control."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.pivotX": {
+    "documentation": "Pivot X (Tweenable)."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.pivotY": {
+    "documentation": "Pivot Y (Tweenable)."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.prefabIndex": {
+    "documentation": "UI Control Template Index (read-only), distinct from the runtime id."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.sizeDeltaX": {
+    "documentation": "Width (Tweenable)."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.sizeDeltaY": {
+    "documentation": "Height (Tweenable)."
+  },
+  "@miliastra/globaltype/ClientUIBaseControl.visible": {
+    "documentation": "Visibility state of the UI control."
+  },
+  "@miliastra/globaltype/ClientUIContainerControl.disableCursorEventPassthrough": {
+    "documentation": "Whether to disable cursor event passthrough within the area."
+  },
+  "@miliastra/globaltype/ClientUIContainerControl.disableKeyEventPassthrough": {
+    "documentation": "Whether to disable key event passthrough."
+  },
+  "@miliastra/globaltype/ClientUIContainerControl.isolateNavigation": {
+    "documentation": "Whether to isolate controller navigation."
+  },
+  "@miliastra/globaltype/ClientUIContainerControl.showCursor": {
+    "documentation": "Whether to always show a persistent cursor."
+  },
+  "@miliastra/globaltype/ClientUICursorEventAreaControl.AddCursorEventListener": {
+    "documentation": "Registers a cursor event listener."
+  },
+  "@miliastra/globaltype/ClientUICursorEventAreaControl.RemoveAllCursorEventListeners": {
+    "documentation": "Removes all cursor event listeners."
+  },
+  "@miliastra/globaltype/ClientUICursorEventAreaControl.RemoveCursorEventListener": {
+    "documentation": "Removes the specified cursor event listener and callback."
+  },
+  "@miliastra/globaltype/ClientUICursorEventAreaControl.RemoveCursorEventListeners": {
+    "documentation": "Removes all listeners for the specified cursor event."
+  },
+  "@miliastra/globaltype/ClientUICursorEventAreaControl.SimulateCursorClick": {
+    "documentation": "Simulates a cursor click in sequence."
+  },
+  "@miliastra/globaltype/ClientUICursorEventAreaControl.raycastTarget": {
+    "documentation": "Whether the control is detectable by cursor raycast."
+  },
+  "@miliastra/globaltype/ClientUIFullscreenAnimationControl.animationId": {
+    "documentation": "Fullscreen UI animation ID."
+  },
+  "@miliastra/globaltype/ClientUIFullscreenAnimationControl.playSoundEffect": {
+    "documentation": "Whether to play the animation sound effect."
+  },
+  "@miliastra/globaltype/ClientUIGridScrollerControl.GetContentLength": {
+    "documentation": "Gets the total length of the scrollable content along the scroll direction."
+  },
+  "@miliastra/globaltype/ClientUIGridScrollerControl.GetItemIndex": {
+    "documentation": "Gets the index of a list item control."
+  },
+  "@miliastra/globaltype/ClientUIGridScrollerControl.GetItemSize": {
+    "documentation": "Gets the width and height of each list item."
+  },
+  "@miliastra/globaltype/ClientUIGridScrollerControl.GetItemSpacing": {
+    "documentation": "Gets the horizontal and vertical spacing between list items."
+  },
+  "@miliastra/globaltype/ClientUIGridScrollerControl.GetPadding": {
+    "documentation": "Gets the top, bottom, left, and right content padding."
+  },
+  "@miliastra/globaltype/ClientUIGridScrollerControl.RefreshItems": {
+    "documentation": "Refreshes items and invokes the callback for each item control and index."
+  },
+  "@miliastra/globaltype/ClientUIGridScrollerControl.ScrollToItemAt": {
+    "documentation": "Scrolls to the list item at the specified index."
+  },
+  "@miliastra/globaltype/ClientUIGridScrollerControl.interactable": {
+    "documentation": "Whether the control is interactable."
+  },
+  "@miliastra/globaltype/ClientUIGridScrollerControl.itemCount": {
+    "documentation": "Number of list items."
+  },
+  "@miliastra/globaltype/ClientUIGridScrollerControl.itemPrefabIndex": {
+    "documentation": "UI Control Template Index of the list item."
+  },
+  "@miliastra/globaltype/ClientUIGridScrollerControl.layoutConstraint": {
+    "documentation": "Layout constraint."
+  },
+  "@miliastra/globaltype/ClientUIGridScrollerControl.layoutConstraintFixedCount": {
+    "documentation": "Fixed number of rows or columns."
+  },
+  "@miliastra/globaltype/ClientUIGridScrollerControl.raycastTarget": {
+    "documentation": "Whether the control is detectable by cursor raycast."
+  },
+  "@miliastra/globaltype/ClientUIGridScrollerControl.scrollDirection": {
+    "documentation": "Scroll direction."
+  },
+  "@miliastra/globaltype/ClientUIGridScrollerControl.scrollProgress": {
+    "documentation": "Scroll progress (Tweenable)."
+  },
+  "@miliastra/globaltype/ClientUIGridScrollerControl.showScrollBar": {
+    "documentation": "Whether to show the scroll bar."
+  },
+  "@miliastra/globaltype/ClientUIImageControl.SetFillHorizontal": {
+    "documentation": "Sets horizontal fill."
+  },
+  "@miliastra/globaltype/ClientUIImageControl.SetFillRadial180": {
+    "documentation": "Sets 180-degree radial fill."
+  },
+  "@miliastra/globaltype/ClientUIImageControl.SetFillRadial360": {
+    "documentation": "Sets 360-degree radial fill."
+  },
+  "@miliastra/globaltype/ClientUIImageControl.SetFillRadial90": {
+    "documentation": "Sets 90-degree radial fill."
+  },
+  "@miliastra/globaltype/ClientUIImageControl.SetFillUnused": {
+    "documentation": "Disables fill clipping."
+  },
+  "@miliastra/globaltype/ClientUIImageControl.SetFillVertical": {
+    "documentation": "Sets vertical fill."
+  },
+  "@miliastra/globaltype/ClientUIImageControl.SetImage": {
+    "documentation": "Sets the image source and image ID."
+  },
+  "@miliastra/globaltype/ClientUIImageControl.SetSoftEdgeWidth": {
+    "documentation": "Sets the horizontal and vertical soft edge widths."
+  },
+  "@miliastra/globaltype/ClientUIImageControl.enableMask": {
+    "documentation": "Whether masking is enabled."
+  },
+  "@miliastra/globaltype/ClientUIImageControl.enableSoftEdge": {
+    "documentation": "Whether soft edge is enabled."
+  },
+  "@miliastra/globaltype/ClientUIImageControl.fillAmount": {
+    "documentation": "Fill progress (Tweenable)."
+  },
+  "@miliastra/globaltype/ClientUIImageControl.fillHorizontalType": {
+    "documentation": "Horizontal fill origin type."
+  },
+  "@miliastra/globaltype/ClientUIImageControl.fillRadial90Type": {
+    "documentation": "90-degree radial fill origin type."
+  },
+  "@miliastra/globaltype/ClientUIImageControl.fillRadialType": {
+    "documentation": "180/360-degree radial fill origin type."
+  },
+  "@miliastra/globaltype/ClientUIImageControl.fillType": {
+    "documentation": "Image fill type."
+  },
+  "@miliastra/globaltype/ClientUIImageControl.fillVerticalType": {
+    "documentation": "Vertical fill origin type."
+  },
+  "@miliastra/globaltype/ClientUIImageControl.horizontalSoftRange": {
+    "documentation": "Horizontal soft edge range (Tweenable)."
+  },
+  "@miliastra/globaltype/ClientUIImageControl.imageColor": {
+    "documentation": "Image color (Tweenable)."
+  },
+  "@miliastra/globaltype/ClientUIImageControl.imageId": {
+    "documentation": "Image ID."
+  },
+  "@miliastra/globaltype/ClientUIImageControl.imageSource": {
+    "documentation": "Image source."
+  },
+  "@miliastra/globaltype/ClientUIImageControl.imageType": {
+    "documentation": "Image type."
+  },
+  "@miliastra/globaltype/ClientUIImageControl.reverseMaskArea": {
+    "documentation": "Whether to invert the mask area."
+  },
+  "@miliastra/globaltype/ClientUIImageControl.softEdgeMode": {
+    "documentation": "Soft edge mode."
+  },
+  "@miliastra/globaltype/ClientUIImageControl.softEdgeWidthX": {
+    "documentation": "Soft edge width X (Tweenable)."
+  },
+  "@miliastra/globaltype/ClientUIImageControl.softEdgeWidthY": {
+    "documentation": "Soft edge width Y (Tweenable)."
+  },
+  "@miliastra/globaltype/ClientUIImageControl.verticalSoftRange": {
+    "documentation": "Vertical soft edge range (Tweenable)."
+  },
+  "@miliastra/globaltype/ClientUIKeyHintControl.controllerKeyCode": {
+    "documentation": "Controller key code enum value."
+  },
+  "@miliastra/globaltype/ClientUIKeyHintControl.keyboardKeyCode": {
+    "documentation": "Keyboard and mouse key code enum value."
+  },
+  "@miliastra/globaltype/ClientUIPresetButtonControl.AddCursorEventListener": {
+    "documentation": "Registers a cursor event listener."
+  },
+  "@miliastra/globaltype/ClientUIPresetButtonControl.RemoveAllCursorEventListeners": {
+    "documentation": "Removes all cursor event listeners."
+  },
+  "@miliastra/globaltype/ClientUIPresetButtonControl.RemoveCursorEventListener": {
+    "documentation": "Removes the specified cursor event listener and callback."
+  },
+  "@miliastra/globaltype/ClientUIPresetButtonControl.RemoveCursorEventListeners": {
+    "documentation": "Removes all listeners for the specified cursor event."
+  },
+  "@miliastra/globaltype/ClientUIPresetButtonControl.SimulateCursorClick": {
+    "documentation": "Simulates a cursor click in sequence."
+  },
+  "@miliastra/globaltype/ClientUIPresetButtonControl.clickAudioId": {
+    "documentation": "Click sound effect ID."
+  },
+  "@miliastra/globaltype/ClientUIPresetButtonControl.interactable": {
+    "documentation": "Whether the button is interactable."
+  },
+  "@miliastra/globaltype/ClientUIPresetButtonControl.raycastTarget": {
+    "documentation": "Whether the control is detectable by cursor raycast."
+  },
+  "@miliastra/globaltype/ClientUIReferenceControl.referencedPrefabIndex": {
+    "documentation": "Referenced UI Control Template Index (read-only)."
+  },
+  "@miliastra/globaltype/ClientUITextBoxControl.adaptiveFontSize": {
+    "documentation": "Whether adaptive font sizing is enabled."
+  },
+  "@miliastra/globaltype/ClientUITextBoxControl.bgColor": {
+    "documentation": "Background color (Tweenable)."
+  },
+  "@miliastra/globaltype/ClientUITextBoxControl.enableOutline": {
+    "documentation": "Whether text outline is enabled."
+  },
+  "@miliastra/globaltype/ClientUITextBoxControl.fontColor": {
+    "documentation": "Font color (Tweenable)."
+  },
+  "@miliastra/globaltype/ClientUITextBoxControl.fontSize": {
+    "documentation": "Font size (Tweenable)."
+  },
+  "@miliastra/globaltype/ClientUITextBoxControl.horizontalAlignment": {
+    "documentation": "Horizontal text alignment."
+  },
+  "@miliastra/globaltype/ClientUITextBoxControl.minimumFontSize": {
+    "documentation": "Minimum font size when adaptive font sizing is enabled."
+  },
+  "@miliastra/globaltype/ClientUITextBoxControl.outlineColor": {
+    "documentation": "Outline color (Tweenable)."
+  },
+  "@miliastra/globaltype/ClientUITextBoxControl.text": {
+    "documentation": "Displayed text."
+  },
+  "@miliastra/globaltype/ClientUITextBoxControl.verticalAlignment": {
+    "documentation": "Vertical text alignment."
+  },
+  "@miliastra/globaltype/ClientUITextWindowControl.adaptiveFontSize": {
+    "documentation": "Whether adaptive font sizing is enabled."
+  },
+  "@miliastra/globaltype/ClientUITextWindowControl.bgColor": {
+    "documentation": "Background color (Tweenable)."
+  },
+  "@miliastra/globaltype/ClientUITextWindowControl.enableOutline": {
+    "documentation": "Whether text outline is enabled."
+  },
+  "@miliastra/globaltype/ClientUITextWindowControl.fontColor": {
+    "documentation": "Font color (Tweenable)."
+  },
+  "@miliastra/globaltype/ClientUITextWindowControl.fontSize": {
+    "documentation": "Font size (Tweenable)."
+  },
+  "@miliastra/globaltype/ClientUITextWindowControl.horizontalAlignment": {
+    "documentation": "Horizontal text alignment."
+  },
+  "@miliastra/globaltype/ClientUITextWindowControl.interactable": {
+    "documentation": "Whether the control is interactable; when false, controllers cannot focus it."
+  },
+  "@miliastra/globaltype/ClientUITextWindowControl.minimumFontSize": {
+    "documentation": "Minimum font size when adaptive font sizing is enabled."
+  },
+  "@miliastra/globaltype/ClientUITextWindowControl.outlineColor": {
+    "documentation": "Outline color (Tweenable)."
+  },
+  "@miliastra/globaltype/ClientUITextWindowControl.showScrollBar": {
+    "documentation": "Whether to show the scroll bar."
+  },
+  "@miliastra/globaltype/ClientUITextWindowControl.text": {
+    "documentation": "Displayed text."
+  },
+  "@miliastra/globaltype/ClientUITextWindowControl.verticalAlignment": {
+    "documentation": "Vertical text alignment."
+  },
+  "@miliastra/globaltype/ColorConstructor.FromRGB": {
+    "documentation": "Creates a color from 0–255 RGB components."
+  },
+  "@miliastra/globaltype/ColorConstructor.FromRGBA": {
+    "documentation": "Creates a color from 0–255 RGBA components. Alpha `a` may be omitted or nil, defaulting to 255 (opaque)."
+  },
+  "@miliastra/globaltype/ColorConstructor.ToRGBA": {
+    "documentation": "Splits a color into four RGBA components."
+  },
+  "@miliastra/globaltype/CursorEventData.GetPressUIPos": {
+    "documentation": "Gets the UI position where the press started."
+  },
+  "@miliastra/globaltype/CursorEventData.GetUIPos": {
+    "documentation": "Gets the current UI position."
+  },
+  "@miliastra/globaltype/CursorEventData.GetUIPosDelta": {
+    "documentation": "Gets the UI position delta for this event."
+  },
+  "@miliastra/globaltype/CursorEventData.dragging": {
+    "documentation": "Whether currently dragging."
+  },
+  "@miliastra/globaltype/CursorEventData.touchId": {
+    "documentation": "Touch ID."
+  },
+  "@miliastra/globaltype/EnumControllerKeyCodeItems.CharacterSkill1Key": {
+    "documentation": "Character Skill 1. Default key: RT; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumControllerKeyCodeItems.CharacterSkill2Key": {
+    "documentation": "Character Skill 2. Default key: Y; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumControllerKeyCodeItems.CharacterSkill3Key": {
+    "documentation": "Character Skill 3. Default key: D-Pad Up; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumControllerKeyCodeItems.CharacterSkill4Key": {
+    "documentation": "Character Skill 4. Default key: D-Pad Right; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumControllerKeyCodeItems.CraftspersonKey1": {
+    "documentation": "Craftsperson Key 1. Default key: D-Pad Left; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumControllerKeyCodeItems.CraftspersonKey10": {
+    "documentation": "Craftsperson Key 10. Default key: LB + D-Pad Down; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumControllerKeyCodeItems.CraftspersonKey11": {
+    "documentation": "Craftsperson Key 11. Default key: LB + RB; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumControllerKeyCodeItems.CraftspersonKey12": {
+    "documentation": "Craftsperson Key 12. Default key: LB + LT; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumControllerKeyCodeItems.CraftspersonKey13": {
+    "documentation": "Craftsperson Key 13. Default key: LB + RT; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumControllerKeyCodeItems.CraftspersonKey14": {
+    "documentation": "Craftsperson Key 14. Default key: LB + LS (Press); actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumControllerKeyCodeItems.CraftspersonKey2": {
+    "documentation": "Craftsperson Key 2. Default key: D-Pad Down; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumControllerKeyCodeItems.CraftspersonKey3": {
+    "documentation": "Craftsperson Key 3. Default key: LT; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumControllerKeyCodeItems.CraftspersonKey4": {
+    "documentation": "Craftsperson Key 4. Default key: LB + Y; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumControllerKeyCodeItems.CraftspersonKey5": {
+    "documentation": "Craftsperson Key 5. Default key: LB + X; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumControllerKeyCodeItems.CraftspersonKey6": {
+    "documentation": "Craftsperson Key 6. Default key: LB + A; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumControllerKeyCodeItems.CraftspersonKey7": {
+    "documentation": "Craftsperson Key 7. Default key: LB + D-Pad Up; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumControllerKeyCodeItems.CraftspersonKey8": {
+    "documentation": "Craftsperson Key 8. Default key: LB + D-Pad Right; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumControllerKeyCodeItems.CraftspersonKey9": {
+    "documentation": "Craftsperson Key 9. Default key: LB + D-Pad Left; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumControllerKeyCodeItems.InteractKey": {
+    "documentation": "Pick Up / Interact. Default key: X; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumControllerKeyCodeItems.JumpKey": {
+    "documentation": "Jump. Default key: A; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumControllerKeyCodeItems.MenuBackKey": {
+    "documentation": "Menu Back. Default key: — (determined by controller navigation settings); actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumControllerKeyCodeItems.MenuConfirmKey": {
+    "documentation": "Menu Confirm. Default key: — (determined by controller navigation settings); actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumControllerKeyCodeItems.None": {
+    "documentation": "None. Default key: None; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumControllerKeyCodeItems.NormalAttackKey": {
+    "documentation": "Normal Attack. Default key: B; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumControllerKeyCodeItems.SprintKey": {
+    "documentation": "Sprint. Default key: RB; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumControllerNavigationDirItems.Down": {
+    "documentation": "Down."
+  },
+  "@miliastra/globaltype/EnumControllerNavigationDirItems.Left": {
+    "documentation": "Left."
+  },
+  "@miliastra/globaltype/EnumControllerNavigationDirItems.Right": {
+    "documentation": "Right."
+  },
+  "@miliastra/globaltype/EnumControllerNavigationDirItems.Up": {
+    "documentation": "Up."
+  },
+  "@miliastra/globaltype/EnumControllerNavigationEventTypeItems.Cancel": {
+    "documentation": "Cancel."
+  },
+  "@miliastra/globaltype/EnumControllerNavigationEventTypeItems.Confirm": {
+    "documentation": "Confirm."
+  },
+  "@miliastra/globaltype/EnumControllerNavigationEventTypeItems.Focus": {
+    "documentation": "Gained focus."
+  },
+  "@miliastra/globaltype/EnumControllerNavigationEventTypeItems.LeftStickDown": {
+    "documentation": "Left stick down."
+  },
+  "@miliastra/globaltype/EnumControllerNavigationEventTypeItems.LeftStickLeft": {
+    "documentation": "Left stick left."
+  },
+  "@miliastra/globaltype/EnumControllerNavigationEventTypeItems.LeftStickRight": {
+    "documentation": "Left stick right."
+  },
+  "@miliastra/globaltype/EnumControllerNavigationEventTypeItems.LeftStickUp": {
+    "documentation": "Left stick up."
+  },
+  "@miliastra/globaltype/EnumControllerNavigationEventTypeItems.LostFocus": {
+    "documentation": "Lost focus."
+  },
+  "@miliastra/globaltype/EnumControllerNavigationEventTypeItems.RightStickDown": {
+    "documentation": "Right stick down."
+  },
+  "@miliastra/globaltype/EnumControllerNavigationEventTypeItems.RightStickLeft": {
+    "documentation": "Right stick left."
+  },
+  "@miliastra/globaltype/EnumControllerNavigationEventTypeItems.RightStickRight": {
+    "documentation": "Right stick right."
+  },
+  "@miliastra/globaltype/EnumControllerNavigationEventTypeItems.RightStickUp": {
+    "documentation": "Right stick up."
+  },
+  "@miliastra/globaltype/EnumControllerNavigationModeItems.NearestControl": {
+    "documentation": "Navigate to the nearest control."
+  },
+  "@miliastra/globaltype/EnumControllerNavigationModeItems.None": {
+    "documentation": "No navigation."
+  },
+  "@miliastra/globaltype/EnumControllerNavigationModeItems.Specified": {
+    "documentation": "Navigate to the specified control."
+  },
+  "@miliastra/globaltype/EnumCursorEventTypeItems.CursorBeginDrag": {
+    "documentation": "Begin dragging."
+  },
+  "@miliastra/globaltype/EnumCursorEventTypeItems.CursorClick": {
+    "documentation": "Click completed."
+  },
+  "@miliastra/globaltype/EnumCursorEventTypeItems.CursorDown": {
+    "documentation": "Cursor pressed down."
+  },
+  "@miliastra/globaltype/EnumCursorEventTypeItems.CursorDrag": {
+    "documentation": "Cursor dragging."
+  },
+  "@miliastra/globaltype/EnumCursorEventTypeItems.CursorEndDrag": {
+    "documentation": "End dragging."
+  },
+  "@miliastra/globaltype/EnumCursorEventTypeItems.CursorEnter": {
+    "documentation": "Cursor entered detection area."
+  },
+  "@miliastra/globaltype/EnumCursorEventTypeItems.CursorExit": {
+    "documentation": "Cursor exited detection area."
+  },
+  "@miliastra/globaltype/EnumCursorEventTypeItems.CursorUp": {
+    "documentation": "Cursor released."
+  },
+  "@miliastra/globaltype/EnumCustomVariableEntityTypeItems.AvatarSelf": {
+    "documentation": "Character / avatar itself."
+  },
+  "@miliastra/globaltype/EnumCustomVariableEntityTypeItems.Level": {
+    "documentation": "Stage."
+  },
+  "@miliastra/globaltype/EnumCustomVariableEntityTypeItems.PlayerSelf": {
+    "documentation": "Player self."
+  },
+  "@miliastra/globaltype/EnumDeviceItems.Controller": {
+    "documentation": "Console / PC controller."
+  },
+  "@miliastra/globaltype/EnumDeviceItems.KeyboardAndMouse": {
+    "documentation": "Keyboard and mouse."
+  },
+  "@miliastra/globaltype/EnumDeviceItems.Mobile": {
+    "documentation": "Mobile touch screen."
+  },
+  "@miliastra/globaltype/EnumDeviceItems.MobileController": {
+    "documentation": "Mobile controller."
+  },
+  "@miliastra/globaltype/EnumEaseTypeItems.InBack": {
+    "documentation": "Ease in back."
+  },
+  "@miliastra/globaltype/EnumEaseTypeItems.InBounce": {
+    "documentation": "Ease in bounce."
+  },
+  "@miliastra/globaltype/EnumEaseTypeItems.InCirc": {
+    "documentation": "Ease in circular."
+  },
+  "@miliastra/globaltype/EnumEaseTypeItems.InCubic": {
+    "documentation": "Ease in cubic."
+  },
+  "@miliastra/globaltype/EnumEaseTypeItems.InElastic": {
+    "documentation": "Ease in elastic."
+  },
+  "@miliastra/globaltype/EnumEaseTypeItems.InExpo": {
+    "documentation": "Ease in exponential."
+  },
+  "@miliastra/globaltype/EnumEaseTypeItems.InOutBack": {
+    "documentation": "Ease in-out back."
+  },
+  "@miliastra/globaltype/EnumEaseTypeItems.InOutBounce": {
+    "documentation": "Ease in-out bounce."
+  },
+  "@miliastra/globaltype/EnumEaseTypeItems.InOutCirc": {
+    "documentation": "Ease in-out circular."
+  },
+  "@miliastra/globaltype/EnumEaseTypeItems.InOutCubic": {
+    "documentation": "Ease in-out cubic."
+  },
+  "@miliastra/globaltype/EnumEaseTypeItems.InOutElastic": {
+    "documentation": "Ease in-out elastic."
+  },
+  "@miliastra/globaltype/EnumEaseTypeItems.InOutExpo": {
+    "documentation": "Ease in-out exponential."
+  },
+  "@miliastra/globaltype/EnumEaseTypeItems.InOutQuad": {
+    "documentation": "Ease in-out quadratic."
+  },
+  "@miliastra/globaltype/EnumEaseTypeItems.InOutQuart": {
+    "documentation": "Ease in-out quartic."
+  },
+  "@miliastra/globaltype/EnumEaseTypeItems.InOutQuint": {
+    "documentation": "Ease in-out quintic."
+  },
+  "@miliastra/globaltype/EnumEaseTypeItems.InOutSine": {
+    "documentation": "Ease in-out sine."
+  },
+  "@miliastra/globaltype/EnumEaseTypeItems.InQuad": {
+    "documentation": "Ease in quadratic."
+  },
+  "@miliastra/globaltype/EnumEaseTypeItems.InQuart": {
+    "documentation": "Ease in quartic."
+  },
+  "@miliastra/globaltype/EnumEaseTypeItems.InQuint": {
+    "documentation": "Ease in quintic."
+  },
+  "@miliastra/globaltype/EnumEaseTypeItems.InSine": {
+    "documentation": "Ease in sine."
+  },
+  "@miliastra/globaltype/EnumEaseTypeItems.Linear": {
+    "documentation": "Linear."
+  },
+  "@miliastra/globaltype/EnumEaseTypeItems.OutBack": {
+    "documentation": "Ease out back."
+  },
+  "@miliastra/globaltype/EnumEaseTypeItems.OutBounce": {
+    "documentation": "Ease out bounce."
+  },
+  "@miliastra/globaltype/EnumEaseTypeItems.OutCirc": {
+    "documentation": "Ease out circular."
+  },
+  "@miliastra/globaltype/EnumEaseTypeItems.OutCubic": {
+    "documentation": "Ease out cubic."
+  },
+  "@miliastra/globaltype/EnumEaseTypeItems.OutElastic": {
+    "documentation": "Ease out elastic."
+  },
+  "@miliastra/globaltype/EnumEaseTypeItems.OutExpo": {
+    "documentation": "Ease out exponential."
+  },
+  "@miliastra/globaltype/EnumEaseTypeItems.OutQuad": {
+    "documentation": "Ease out quadratic."
+  },
+  "@miliastra/globaltype/EnumEaseTypeItems.OutQuart": {
+    "documentation": "Ease out quartic."
+  },
+  "@miliastra/globaltype/EnumEaseTypeItems.OutQuint": {
+    "documentation": "Ease out quintic."
+  },
+  "@miliastra/globaltype/EnumEaseTypeItems.OutSine": {
+    "documentation": "Ease out sine."
+  },
+  "@miliastra/globaltype/EnumImageFillHorizontalTypeItems.Left": {
+    "documentation": "Fill starting from the left."
+  },
+  "@miliastra/globaltype/EnumImageFillHorizontalTypeItems.Right": {
+    "documentation": "Fill starting from the right."
+  },
+  "@miliastra/globaltype/EnumImageFillRadial90TypeItems.BottomLeft": {
+    "documentation": "Bottom-left."
+  },
+  "@miliastra/globaltype/EnumImageFillRadial90TypeItems.BottomRight": {
+    "documentation": "Bottom-right."
+  },
+  "@miliastra/globaltype/EnumImageFillRadial90TypeItems.TopLeft": {
+    "documentation": "Top-left."
+  },
+  "@miliastra/globaltype/EnumImageFillRadial90TypeItems.TopRight": {
+    "documentation": "Top-right."
+  },
+  "@miliastra/globaltype/EnumImageFillRadialTypeItems.Bottom": {
+    "documentation": "Bottom."
+  },
+  "@miliastra/globaltype/EnumImageFillRadialTypeItems.Left": {
+    "documentation": "Left."
+  },
+  "@miliastra/globaltype/EnumImageFillRadialTypeItems.Right": {
+    "documentation": "Right."
+  },
+  "@miliastra/globaltype/EnumImageFillRadialTypeItems.Top": {
+    "documentation": "Top."
+  },
+  "@miliastra/globaltype/EnumImageFillTypeItems.Horizontal": {
+    "documentation": "Horizontal."
+  },
+  "@miliastra/globaltype/EnumImageFillTypeItems.Radial180": {
+    "documentation": "180-degree radial."
+  },
+  "@miliastra/globaltype/EnumImageFillTypeItems.Radial360": {
+    "documentation": "360-degree radial."
+  },
+  "@miliastra/globaltype/EnumImageFillTypeItems.Radial90": {
+    "documentation": "90-degree radial."
+  },
+  "@miliastra/globaltype/EnumImageFillTypeItems.Unused": {
+    "documentation": "Do not use fill."
+  },
+  "@miliastra/globaltype/EnumImageFillTypeItems.Vertical": {
+    "documentation": "Vertical."
+  },
+  "@miliastra/globaltype/EnumImageFillVerticalTypeItems.Bottom": {
+    "documentation": "Fill starting from the bottom."
+  },
+  "@miliastra/globaltype/EnumImageFillVerticalTypeItems.Top": {
+    "documentation": "Fill starting from the top."
+  },
+  "@miliastra/globaltype/EnumImageMaskSoftEdgeModeItems.Percentage": {
+    "documentation": "Set soft edge by percentage."
+  },
+  "@miliastra/globaltype/EnumImageMaskSoftEdgeModeItems.Pixel": {
+    "documentation": "Set soft edge by pixels."
+  },
+  "@miliastra/globaltype/EnumImageSourceItems.Currency": {
+    "documentation": "Currency."
+  },
+  "@miliastra/globaltype/EnumImageSourceItems.Equipment": {
+    "documentation": "Equipment."
+  },
+  "@miliastra/globaltype/EnumImageSourceItems.Faction": {
+    "documentation": "Faction."
+  },
+  "@miliastra/globaltype/EnumImageSourceItems.Item": {
+    "documentation": "Item."
+  },
+  "@miliastra/globaltype/EnumImageSourceItems.Prefab": {
+    "documentation": "Prefab."
+  },
+  "@miliastra/globaltype/EnumImageSourceItems.Skill": {
+    "documentation": "Skill."
+  },
+  "@miliastra/globaltype/EnumImageSourceItems.StaticReference": {
+    "documentation": "Static reference."
+  },
+  "@miliastra/globaltype/EnumImageSourceItems.UnitStatus": {
+    "documentation": "Unit status."
+  },
+  "@miliastra/globaltype/EnumImageTypeItems.Basic": {
+    "documentation": "Basic."
+  },
+  "@miliastra/globaltype/EnumImageTypeItems.Stretch": {
+    "documentation": "Stretch."
+  },
+  "@miliastra/globaltype/EnumItem.EnumType": {
+    "documentation": "Name of the enumeration type."
+  },
+  "@miliastra/globaltype/EnumItem.FullName": {
+    "documentation": "Full name of the enumeration value."
+  },
+  "@miliastra/globaltype/EnumItem.Name": {
+    "documentation": "Name of the enumeration value."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCharacterSkill1KeyDown": {
+    "documentation": "Controller: Character Skill 1 (Down). Default key: RT; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCharacterSkill1KeyUp": {
+    "documentation": "Controller: Character Skill 1 (Up). Default key: RT; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCharacterSkill2KeyDown": {
+    "documentation": "Controller: Character Skill 2 (Down). Default key: Y; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCharacterSkill2KeyUp": {
+    "documentation": "Controller: Character Skill 2 (Up). Default key: Y; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCharacterSkill3KeyDown": {
+    "documentation": "Controller: Character Skill 3 (Down). Default key: D-Pad Up; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCharacterSkill3KeyUp": {
+    "documentation": "Controller: Character Skill 3 (Up). Default key: D-Pad Up; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCharacterSkill4KeyDown": {
+    "documentation": "Controller: Character Skill 4 (Down). Default key: D-Pad Right; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCharacterSkill4KeyUp": {
+    "documentation": "Controller: Character Skill 4 (Up). Default key: D-Pad Right; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCraftspersonKey10Down": {
+    "documentation": "Controller: Craftsperson Key 10 (Down). Default key: LB + D-Pad Down; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCraftspersonKey10Up": {
+    "documentation": "Controller: Craftsperson Key 10 (Up). Default key: LB + D-Pad Down; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCraftspersonKey11Down": {
+    "documentation": "Controller: Craftsperson Key 11 (Down). Default key: LB + RB; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCraftspersonKey11Up": {
+    "documentation": "Controller: Craftsperson Key 11 (Up). Default key: LB + RB; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCraftspersonKey12Down": {
+    "documentation": "Controller: Craftsperson Key 12 (Down). Default key: LB + LT; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCraftspersonKey12Up": {
+    "documentation": "Controller: Craftsperson Key 12 (Up). Default key: LB + LT; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCraftspersonKey13Down": {
+    "documentation": "Controller: Craftsperson Key 13 (Down). Default key: LB + RT; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCraftspersonKey13Up": {
+    "documentation": "Controller: Craftsperson Key 13 (Up). Default key: LB + RT; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCraftspersonKey14Down": {
+    "documentation": "Controller: Craftsperson Key 14 (Down). Default key: LB + LS (Press); actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCraftspersonKey14Up": {
+    "documentation": "Controller: Craftsperson Key 14 (Up). Default key: LB + LS (Press); actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCraftspersonKey1Down": {
+    "documentation": "Controller: Craftsperson Key 1 (Down). Default key: D-Pad Left; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCraftspersonKey1Up": {
+    "documentation": "Controller: Craftsperson Key 1 (Up). Default key: D-Pad Left; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCraftspersonKey2Down": {
+    "documentation": "Controller: Craftsperson Key 2 (Down). Default key: D-Pad Down; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCraftspersonKey2Up": {
+    "documentation": "Controller: Craftsperson Key 2 (Up). Default key: D-Pad Down; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCraftspersonKey3Down": {
+    "documentation": "Controller: Craftsperson Key 3 (Down). Default key: LT; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCraftspersonKey3Up": {
+    "documentation": "Controller: Craftsperson Key 3 (Up). Default key: LT; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCraftspersonKey4Down": {
+    "documentation": "Controller: Craftsperson Key 4 (Down). Default key: LB + Y; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCraftspersonKey4Up": {
+    "documentation": "Controller: Craftsperson Key 4 (Up). Default key: LB + Y; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCraftspersonKey5Down": {
+    "documentation": "Controller: Craftsperson Key 5 (Down). Default key: LB + X; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCraftspersonKey5Up": {
+    "documentation": "Controller: Craftsperson Key 5 (Up). Default key: LB + X; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCraftspersonKey6Down": {
+    "documentation": "Controller: Craftsperson Key 6 (Down). Default key: LB + A; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCraftspersonKey6Up": {
+    "documentation": "Controller: Craftsperson Key 6 (Up). Default key: LB + A; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCraftspersonKey7Down": {
+    "documentation": "Controller: Craftsperson Key 7 (Down). Default key: LB + D-Pad Up; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCraftspersonKey7Up": {
+    "documentation": "Controller: Craftsperson Key 7 (Up). Default key: LB + D-Pad Up; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCraftspersonKey8Down": {
+    "documentation": "Controller: Craftsperson Key 8 (Down). Default key: LB + D-Pad Right; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCraftspersonKey8Up": {
+    "documentation": "Controller: Craftsperson Key 8 (Up). Default key: LB + D-Pad Right; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCraftspersonKey9Down": {
+    "documentation": "Controller: Craftsperson Key 9 (Down). Default key: LB + D-Pad Left; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerCraftspersonKey9Up": {
+    "documentation": "Controller: Craftsperson Key 9 (Up). Default key: LB + D-Pad Left; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerInteractKeyDown": {
+    "documentation": "Controller: Pick Up / Interact (Down). Default key: X; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerInteractKeyUp": {
+    "documentation": "Controller: Pick Up / Interact (Up). Default key: X; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerJumpKeyDown": {
+    "documentation": "Controller: Jump (Down). Default key: A; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerJumpKeyUp": {
+    "documentation": "Controller: Jump (Up). Default key: A; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerMenuBackKeyDown": {
+    "documentation": "Controller: Menu Back (Down). Default key: — (determined by controller navigation settings); actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerMenuBackKeyUp": {
+    "documentation": "Controller: Menu Back (Up). Default key: — (determined by controller navigation settings); actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerMenuConfirmKeyDown": {
+    "documentation": "Controller: Menu Confirm (Down). Default key: — (determined by controller navigation settings); actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerMenuConfirmKeyUp": {
+    "documentation": "Controller: Menu Confirm (Up). Default key: — (determined by controller navigation settings); actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerNormalAttackKeyDown": {
+    "documentation": "Controller: Normal Attack (Down). Default key: B; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerNormalAttackKeyUp": {
+    "documentation": "Controller: Normal Attack (Up). Default key: B; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerSprintKeyDown": {
+    "documentation": "Controller: Sprint (Down). Default key: RB; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.ControllerSprintKeyUp": {
+    "documentation": "Controller: Sprint (Up). Default key: RB; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCharacterSkill1KeyDown": {
+    "documentation": "Keyboard & Mouse: Character Skill 1 (Down). Default key: E; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCharacterSkill1KeyUp": {
+    "documentation": "Keyboard & Mouse: Character Skill 1 (Up). Default key: E; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCharacterSkill2KeyDown": {
+    "documentation": "Keyboard & Mouse: Character Skill 2 (Down). Default key: Q; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCharacterSkill2KeyUp": {
+    "documentation": "Keyboard & Mouse: Character Skill 2 (Up). Default key: Q; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCharacterSkill3KeyDown": {
+    "documentation": "Keyboard & Mouse: Character Skill 3 (Down). Default key: R; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCharacterSkill3KeyUp": {
+    "documentation": "Keyboard & Mouse: Character Skill 3 (Up). Default key: R; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCharacterSkill4KeyDown": {
+    "documentation": "Keyboard & Mouse: Character Skill 4 (Down). Default key: T; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCharacterSkill4KeyUp": {
+    "documentation": "Keyboard & Mouse: Character Skill 4 (Up). Default key: T; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey10Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 10 (Down). Default key: 0; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey10Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 10 (Up). Default key: 0; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey11Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 11 (Down). Default key: U; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey11Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 11 (Up). Default key: U; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey12Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 12 (Down). Default key: Z; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey12Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 12 (Up). Default key: Z; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey13Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 13 (Down). Default key: Y; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey13Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 13 (Up). Default key: Y; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey14Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 14 (Down). Default key: G; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey14Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 14 (Up). Default key: G; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey15Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 15 (Down). Default key: H; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey15Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 15 (Up). Default key: H; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey16Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 16 (Down). Default key: I; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey16Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 16 (Up). Default key: I; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey17Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 17 (Down). Default key: O; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey17Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 17 (Up). Default key: O; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey18Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 18 (Down). Default key: P; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey18Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 18 (Up). Default key: P; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey19Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 19 (Down). Default key: J; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey19Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 19 (Up). Default key: J; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey1Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 1 (Down). Default key: 1; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey1Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 1 (Up). Default key: 1; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey20Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 20 (Down). Default key: K; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey20Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 20 (Up). Default key: K; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey21Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 21 (Down). Default key: L; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey21Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 21 (Up). Default key: L; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey22Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 22 (Down). Default key: V; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey22Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 22 (Up). Default key: V; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey23Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 23 (Down). Default key: F5; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey23Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 23 (Up). Default key: F5; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey24Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 24 (Down). Default key: F6; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey24Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 24 (Up). Default key: F6; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey25Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 25 (Down). Default key: F7; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey25Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 25 (Up). Default key: F7; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey26Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 26 (Down). Default key: F8; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey26Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 26 (Up). Default key: F8; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey27Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 27 (Down). Default key: F9; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey27Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 27 (Up). Default key: F9; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey28Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 28 (Down). Default key: F10; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey28Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 28 (Up). Default key: F10; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey29Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 29 (Down). Default key: ` (Backtick); actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey29Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 29 (Up). Default key: ` (Backtick); actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey2Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 2 (Down). Default key: 2; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey2Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 2 (Up). Default key: 2; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey30Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 30 (Down). Default key: -; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey30Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 30 (Up). Default key: -; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey31Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 31 (Down). Default key: =; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey31Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 31 (Up). Default key: =; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey32Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 32 (Down). Default key: [; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey32Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 32 (Up). Default key: [; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey33Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 33 (Down). Default key: ,; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey33Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 33 (Up). Default key: ,; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey34Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 34 (Down). Default key: .; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey34Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 34 (Up). Default key: .; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey35Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 35 (Down). Default key: /; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey35Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 35 (Up). Default key: /; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey36Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 36 (Down). Default key: ↑; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey36Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 36 (Up). Default key: ↑; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey37Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 37 (Down). Default key: ↓; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey37Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 37 (Up). Default key: ↓; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey38Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 38 (Down). Default key: ←; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey38Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 38 (Up). Default key: ←; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey39Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 39 (Down). Default key: →; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey39Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 39 (Up). Default key: →; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey3Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 3 (Down). Default key: 3; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey3Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 3 (Up). Default key: 3; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey40Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 40 (Down). Default key: Right Ctrl; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey40Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 40 (Up). Default key: Right Ctrl; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey41Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 41 (Down). Default key: Right Shift; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey41Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 41 (Up). Default key: Right Shift; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey42Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 42 (Down). Default key: Backspace; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey42Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 42 (Up). Default key: Backspace; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey43Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 43 (Down). Default key: CapsLock; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey43Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 43 (Up). Default key: CapsLock; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey4Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 4 (Down). Default key: 4; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey4Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 4 (Up). Default key: 4; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey5Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 5 (Down). Default key: 5; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey5Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 5 (Up). Default key: 5; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey6Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 6 (Down). Default key: 6; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey6Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 6 (Up). Default key: 6; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey7Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 7 (Down). Default key: 7; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey7Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 7 (Up). Default key: 7; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey8Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 8 (Down). Default key: 8; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey8Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 8 (Up). Default key: 8; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey9Down": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 9 (Down). Default key: 9; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardCraftspersonKey9Up": {
+    "documentation": "Keyboard & Mouse: Craftsperson Key 9 (Up). Default key: 9; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardDropKeyDown": {
+    "documentation": "Keyboard & Mouse: Drop (Down). Default key: X; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardDropKeyUp": {
+    "documentation": "Keyboard & Mouse: Drop (Up). Default key: X; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardInteractKeyDown": {
+    "documentation": "Keyboard & Mouse: Pick Up / Interact (Down). Default key: F; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardInteractKeyUp": {
+    "documentation": "Keyboard & Mouse: Pick Up / Interact (Up). Default key: F; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardJumpKeyDown": {
+    "documentation": "Keyboard & Mouse: Jump (Down). Default key: Space; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardJumpKeyUp": {
+    "documentation": "Keyboard & Mouse: Jump (Up). Default key: Space; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardMoveBackwardKeyDown": {
+    "documentation": "Keyboard & Mouse: Move Backward (Down). Default key: S; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardMoveBackwardKeyUp": {
+    "documentation": "Keyboard & Mouse: Move Backward (Up). Default key: S; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardMoveForwardKeyDown": {
+    "documentation": "Keyboard & Mouse: Move Forward (Down). Default key: W; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardMoveForwardKeyUp": {
+    "documentation": "Keyboard & Mouse: Move Forward (Up). Default key: W; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardMoveLeftKeyDown": {
+    "documentation": "Keyboard & Mouse: Move Left (Down). Default key: A; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardMoveLeftKeyUp": {
+    "documentation": "Keyboard & Mouse: Move Left (Up). Default key: A; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardMoveRightKeyDown": {
+    "documentation": "Keyboard & Mouse: Move Right (Down). Default key: D; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardMoveRightKeyUp": {
+    "documentation": "Keyboard & Mouse: Move Right (Up). Default key: D; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardNormalAttackKeyDown": {
+    "documentation": "Keyboard & Mouse: Normal Attack (Down). Default key: Left Mouse Button; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardNormalAttackKeyUp": {
+    "documentation": "Keyboard & Mouse: Normal Attack (Up). Default key: Left Mouse Button; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardOpenShortcutWheelKeyDown": {
+    "documentation": "Keyboard & Mouse: Open Shortcut Wheel (Down). Default key: Tab; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardOpenShortcutWheelKeyUp": {
+    "documentation": "Keyboard & Mouse: Open Shortcut Wheel (Up). Default key: Tab; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardSprintKeyDown": {
+    "documentation": "Keyboard & Mouse: Sprint (Down). Default key: Right Mouse Button; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardSprintKeyUp": {
+    "documentation": "Keyboard & Mouse: Sprint (Up). Default key: Right Mouse Button; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardSwitchToWalkOrRunKeyDown": {
+    "documentation": "Keyboard & Mouse: Switch Walk/Run (Down). Default key: Left Ctrl; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyEventTypeItems.KeyboardSwitchToWalkOrRunKeyUp": {
+    "documentation": "Keyboard & Mouse: Switch Walk/Run (Up). Default key: Left Ctrl; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CharacterSkill1Key": {
+    "documentation": "Character Skill 1. Default key: E; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CharacterSkill2Key": {
+    "documentation": "Character Skill 2. Default key: Q; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CharacterSkill3Key": {
+    "documentation": "Character Skill 3. Default key: R; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CharacterSkill4Key": {
+    "documentation": "Character Skill 4. Default key: T; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey1": {
+    "documentation": "Craftsperson Key 1. Default key: 1; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey10": {
+    "documentation": "Craftsperson Key 10. Default key: 0; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey11": {
+    "documentation": "Craftsperson Key 11. Default key: U; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey12": {
+    "documentation": "Craftsperson Key 12. Default key: Z; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey13": {
+    "documentation": "Craftsperson Key 13. Default key: Y; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey14": {
+    "documentation": "Craftsperson Key 14. Default key: G; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey15": {
+    "documentation": "Craftsperson Key 15. Default key: H; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey16": {
+    "documentation": "Craftsperson Key 16. Default key: I; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey17": {
+    "documentation": "Craftsperson Key 17. Default key: O; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey18": {
+    "documentation": "Craftsperson Key 18. Default key: P; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey19": {
+    "documentation": "Craftsperson Key 19. Default key: J; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey2": {
+    "documentation": "Craftsperson Key 2. Default key: 2; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey20": {
+    "documentation": "Craftsperson Key 20. Default key: K; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey21": {
+    "documentation": "Craftsperson Key 21. Default key: L; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey22": {
+    "documentation": "Craftsperson Key 22. Default key: V; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey23": {
+    "documentation": "Craftsperson Key 23. Default key: F5; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey24": {
+    "documentation": "Craftsperson Key 24. Default key: F6; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey25": {
+    "documentation": "Craftsperson Key 25. Default key: F7; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey26": {
+    "documentation": "Craftsperson Key 26. Default key: F8; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey27": {
+    "documentation": "Craftsperson Key 27. Default key: F9; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey28": {
+    "documentation": "Craftsperson Key 28. Default key: F10; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey29": {
+    "documentation": "Craftsperson Key 29. Default key: ` (Backtick); actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey3": {
+    "documentation": "Craftsperson Key 3. Default key: 3; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey30": {
+    "documentation": "Craftsperson Key 30. Default key: -; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey31": {
+    "documentation": "Craftsperson Key 31. Default key: =; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey32": {
+    "documentation": "Craftsperson Key 32. Default key: [; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey33": {
+    "documentation": "Craftsperson Key 33. Default key: ,; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey34": {
+    "documentation": "Craftsperson Key 34. Default key: .; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey35": {
+    "documentation": "Craftsperson Key 35. Default key: /; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey36": {
+    "documentation": "Craftsperson Key 36. Default key: ↑; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey37": {
+    "documentation": "Craftsperson Key 37. Default key: ↓; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey38": {
+    "documentation": "Craftsperson Key 38. Default key: ←; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey39": {
+    "documentation": "Craftsperson Key 39. Default key: →; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey4": {
+    "documentation": "Craftsperson Key 4. Default key: 4; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey40": {
+    "documentation": "Craftsperson Key 40. Default key: Right Ctrl; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey41": {
+    "documentation": "Craftsperson Key 41. Default key: Right Shift; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey42": {
+    "documentation": "Craftsperson Key 42. Default key: Backspace; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey43": {
+    "documentation": "Craftsperson Key 43. Default key: CapsLock; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey5": {
+    "documentation": "Craftsperson Key 5. Default key: 5; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey6": {
+    "documentation": "Craftsperson Key 6. Default key: 6; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey7": {
+    "documentation": "Craftsperson Key 7. Default key: 7; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey8": {
+    "documentation": "Craftsperson Key 8. Default key: 8; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.CraftspersonKey9": {
+    "documentation": "Craftsperson Key 9. Default key: 9; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.DropKey": {
+    "documentation": "Drop. Default key: X; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.InteractKey": {
+    "documentation": "Pick Up / Interact. Default key: F; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.JumpKey": {
+    "documentation": "Jump. Default key: Space; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.MoveBackwardKey": {
+    "documentation": "Move Backward. Default key: S; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.MoveForwardKey": {
+    "documentation": "Move Forward. Default key: W; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.MoveLeftKey": {
+    "documentation": "Move Left. Default key: A; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.MoveRightKey": {
+    "documentation": "Move Right. Default key: D; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.None": {
+    "documentation": "None. Default key: None; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.NormalAttackKey": {
+    "documentation": "Normal Attack. Default key: Left Mouse Button; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.OpenShortcutWheelKey": {
+    "documentation": "Open Shortcut Wheel. Default key: Tab; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.SprintKey": {
+    "documentation": "Sprint. Default key: Right Mouse Button; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumKeyboardKeyCodeItems.SwitchToWalkOrRunKey": {
+    "documentation": "Switch Walk/Run. Default key: Left Ctrl; actual binding follows current settings."
+  },
+  "@miliastra/globaltype/EnumLanguageTypeItems.LanguageChs": {
+    "documentation": "Simplified Chinese."
+  },
+  "@miliastra/globaltype/EnumLanguageTypeItems.LanguageCht": {
+    "documentation": "Traditional Chinese."
+  },
+  "@miliastra/globaltype/EnumLanguageTypeItems.LanguageDeu": {
+    "documentation": "German."
+  },
+  "@miliastra/globaltype/EnumLanguageTypeItems.LanguageEng": {
+    "documentation": "English."
+  },
+  "@miliastra/globaltype/EnumLanguageTypeItems.LanguageFra": {
+    "documentation": "French."
+  },
+  "@miliastra/globaltype/EnumLanguageTypeItems.LanguageInd": {
+    "documentation": "Indonesian."
+  },
+  "@miliastra/globaltype/EnumLanguageTypeItems.LanguageIta": {
+    "documentation": "Italian."
+  },
+  "@miliastra/globaltype/EnumLanguageTypeItems.LanguageJpn": {
+    "documentation": "Japanese."
+  },
+  "@miliastra/globaltype/EnumLanguageTypeItems.LanguageKor": {
+    "documentation": "Korean."
+  },
+  "@miliastra/globaltype/EnumLanguageTypeItems.LanguageNone": {
+    "documentation": "Unspecified."
+  },
+  "@miliastra/globaltype/EnumLanguageTypeItems.LanguagePor": {
+    "documentation": "Portuguese."
+  },
+  "@miliastra/globaltype/EnumLanguageTypeItems.LanguageRus": {
+    "documentation": "Russian."
+  },
+  "@miliastra/globaltype/EnumLanguageTypeItems.LanguageSpa": {
+    "documentation": "Spanish."
+  },
+  "@miliastra/globaltype/EnumLanguageTypeItems.LanguageTha": {
+    "documentation": "Thai."
+  },
+  "@miliastra/globaltype/EnumLanguageTypeItems.LanguageTur": {
+    "documentation": "Turkish."
+  },
+  "@miliastra/globaltype/EnumLanguageTypeItems.LanguageVie": {
+    "documentation": "Vietnamese."
+  },
+  "@miliastra/globaltype/EnumParamTypeItems.Bool": {
+    "documentation": "Boolean."
+  },
+  "@miliastra/globaltype/EnumParamTypeItems.BoolList": {
+    "documentation": "Boolean list."
+  },
+  "@miliastra/globaltype/EnumParamTypeItems.ConfigId": {
+    "documentation": "Config ID."
+  },
+  "@miliastra/globaltype/EnumParamTypeItems.ConfigIdList": {
+    "documentation": "Config ID list."
+  },
+  "@miliastra/globaltype/EnumParamTypeItems.Entity": {
+    "documentation": "Entity."
+  },
+  "@miliastra/globaltype/EnumParamTypeItems.EntityList": {
+    "documentation": "Entity list."
+  },
+  "@miliastra/globaltype/EnumParamTypeItems.Float": {
+    "documentation": "Float."
+  },
+  "@miliastra/globaltype/EnumParamTypeItems.FloatList": {
+    "documentation": "Float list."
+  },
+  "@miliastra/globaltype/EnumParamTypeItems.Guid": {
+    "documentation": "GUID."
+  },
+  "@miliastra/globaltype/EnumParamTypeItems.GuidList": {
+    "documentation": "GUID list."
+  },
+  "@miliastra/globaltype/EnumParamTypeItems.Int": {
+    "documentation": "Integer."
+  },
+  "@miliastra/globaltype/EnumParamTypeItems.IntList": {
+    "documentation": "Integer list."
+  },
+  "@miliastra/globaltype/EnumParamTypeItems.PrefabId": {
+    "documentation": "Prefab ID."
+  },
+  "@miliastra/globaltype/EnumParamTypeItems.PrefabIdList": {
+    "documentation": "Prefab ID list."
+  },
+  "@miliastra/globaltype/EnumParamTypeItems.String": {
+    "documentation": "String."
+  },
+  "@miliastra/globaltype/EnumParamTypeItems.StringList": {
+    "documentation": "String list."
+  },
+  "@miliastra/globaltype/EnumParamTypeItems.Vector3": {
+    "documentation": "3D vector."
+  },
+  "@miliastra/globaltype/EnumParamTypeItems.Vector3List": {
+    "documentation": "3D vector list."
+  },
+  "@miliastra/globaltype/EnumScrollAlignTypeItems.Bottom": {
+    "documentation": "Align to bottom."
+  },
+  "@miliastra/globaltype/EnumScrollAlignTypeItems.Center": {
+    "documentation": "Align to center."
+  },
+  "@miliastra/globaltype/EnumScrollAlignTypeItems.Top": {
+    "documentation": "Align to top."
+  },
+  "@miliastra/globaltype/EnumScrollDirectionItems.Horizontal": {
+    "documentation": "Horizontal scrolling."
+  },
+  "@miliastra/globaltype/EnumScrollDirectionItems.Vertical": {
+    "documentation": "Vertical scrolling."
+  },
+  "@miliastra/globaltype/EnumScrollLayoutConstraintItems.AutoWrap": {
+    "documentation": "Auto-wrap layout."
+  },
+  "@miliastra/globaltype/EnumScrollLayoutConstraintItems.Fixed": {
+    "documentation": "Fixed row or column count layout."
+  },
+  "@miliastra/globaltype/EnumStageModeItems.Beyond": {
+    "documentation": "Beyond Mode."
+  },
+  "@miliastra/globaltype/EnumStageModeItems.Classic": {
+    "documentation": "Classic Mode."
+  },
+  "@miliastra/globaltype/EnumTextHorizontalAlignmentItems.Left": {
+    "documentation": "Left-aligned."
+  },
+  "@miliastra/globaltype/EnumTextHorizontalAlignmentItems.Middle": {
+    "documentation": "Horizontally centered."
+  },
+  "@miliastra/globaltype/EnumTextHorizontalAlignmentItems.Right": {
+    "documentation": "Right-aligned."
+  },
+  "@miliastra/globaltype/EnumTextVerticalAlignmentItems.Bottom": {
+    "documentation": "Bottom-aligned."
+  },
+  "@miliastra/globaltype/EnumTextVerticalAlignmentItems.Middle": {
+    "documentation": "Vertically centered."
+  },
+  "@miliastra/globaltype/EnumTextVerticalAlignmentItems.Top": {
+    "documentation": "Top-aligned."
+  },
+  "@miliastra/globaltype/EnumUIAnimationLayerItems.AboveAllControls": {
+    "documentation": "Above all UI controls."
+  },
+  "@miliastra/globaltype/EnumUIAnimationLayerItems.BelowAllControls": {
+    "documentation": "Below all UI controls."
+  },
+  "@miliastra/globaltype/Enums.ControllerKeyCode": {
+    "documentation": "Controller key code"
+  },
+  "@miliastra/globaltype/Enums.ControllerNavigationDir": {
+    "documentation": "Controller navigation direction"
+  },
+  "@miliastra/globaltype/Enums.ControllerNavigationEventType": {
+    "documentation": "Controller navigation event type"
+  },
+  "@miliastra/globaltype/Enums.ControllerNavigationMode": {
+    "documentation": "Controller navigation mode"
+  },
+  "@miliastra/globaltype/Enums.CursorEventType": {
+    "documentation": "Cursor event type"
+  },
+  "@miliastra/globaltype/Enums.CustomVariableEntityType": {
+    "documentation": "Custom variable entity type"
+  },
+  "@miliastra/globaltype/Enums.Device": {
+    "documentation": "Input device type"
+  },
+  "@miliastra/globaltype/Enums.EaseType": {
+    "documentation": "Easing type"
+  },
+  "@miliastra/globaltype/Enums.ImageFillHorizontalType": {
+    "documentation": "Horizontal fill origin"
+  },
+  "@miliastra/globaltype/Enums.ImageFillRadial90Type": {
+    "documentation": "90-degree radial fill origin"
+  },
+  "@miliastra/globaltype/Enums.ImageFillRadialType": {
+    "documentation": "Radial fill origin"
+  },
+  "@miliastra/globaltype/Enums.ImageFillType": {
+    "documentation": "Image fill type"
+  },
+  "@miliastra/globaltype/Enums.ImageFillVerticalType": {
+    "documentation": "Vertical fill origin"
+  },
+  "@miliastra/globaltype/Enums.ImageMaskSoftEdgeMode": {
+    "documentation": "Soft edge mode"
+  },
+  "@miliastra/globaltype/Enums.ImageSource": {
+    "documentation": "Image source"
+  },
+  "@miliastra/globaltype/Enums.ImageType": {
+    "documentation": "Image type"
+  },
+  "@miliastra/globaltype/Enums.KeyEventType": {
+    "documentation": "Key event type"
+  },
+  "@miliastra/globaltype/Enums.KeyboardKeyCode": {
+    "documentation": "Keyboard key code"
+  },
+  "@miliastra/globaltype/Enums.LanguageType": {
+    "documentation": "Language type"
+  },
+  "@miliastra/globaltype/Enums.ParamType": {
+    "documentation": "Server signal parameter type"
+  },
+  "@miliastra/globaltype/Enums.ScrollAlignType": {
+    "documentation": "Scroll alignment type"
+  },
+  "@miliastra/globaltype/Enums.ScrollDirection": {
+    "documentation": "Scroll direction"
+  },
+  "@miliastra/globaltype/Enums.ScrollLayoutConstraint": {
+    "documentation": "Scroll layout constraint"
+  },
+  "@miliastra/globaltype/Enums.StageMode": {
+    "documentation": "Stage mode"
+  },
+  "@miliastra/globaltype/Enums.TextHorizontalAlignment": {
+    "documentation": "Horizontal text alignment"
+  },
+  "@miliastra/globaltype/Enums.TextVerticalAlignment": {
+    "documentation": "Vertical text alignment"
+  },
+  "@miliastra/globaltype/Enums.UIAnimationLayer": {
+    "documentation": "UI animation layer"
+  },
+  "@miliastra/globaltype/Game.DestroyClientUIControl": {
+    "documentation": "Destroys the specified client UI control."
+  },
+  "@miliastra/globaltype/Game.FindClientUIRoot": {
+    "documentation": "Finds a UI root control by name."
+  },
+  "@miliastra/globaltype/Game.GetClientUIControl": {
+    "documentation": "Gets a client UI control by its runtime control ID."
+  },
+  "@miliastra/globaltype/Game.GetClientUIRoots": {
+    "documentation": "Gets all UI root controls."
+  },
+  "@miliastra/globaltype/Game.GetControllerFocus": {
+    "documentation": "Gets the currently focused UI control for controller navigation."
+  },
+  "@miliastra/globaltype/Game.GetControllerLeftStickAxis": {
+    "documentation": "Gets the left stick axis values."
+  },
+  "@miliastra/globaltype/Game.GetControllerRightStickAxis": {
+    "documentation": "Gets the right stick axis values."
+  },
+  "@miliastra/globaltype/Game.GetCursorUIPos": {
+    "documentation": "Gets the current cursor UI position."
+  },
+  "@miliastra/globaltype/Game.GetDevice": {
+    "documentation": "Gets the current input device type."
+  },
+  "@miliastra/globaltype/Game.GetGlobalCustomVariableValue": {
+    "documentation": "Reads a global custom variable from the specified server entity."
+  },
+  "@miliastra/globaltype/Game.GetLanguageType": {
+    "documentation": "Gets the current language."
+  },
+  "@miliastra/globaltype/Game.GetStageMode": {
+    "documentation": "Gets the current stage mode."
+  },
+  "@miliastra/globaltype/Game.GetText": {
+    "documentation": "Gets localized text by its configured text map ID."
+  },
+  "@miliastra/globaltype/Game.GetUICanvasSize": {
+    "documentation": "Gets the UI canvas width and height."
+  },
+  "@miliastra/globaltype/Game.InstantiateClientUIControl": {
+    "documentation": "Instantiates a UI control under `parent` from a configured UI Control Template root index; do not pass a runtime control ID or Script Mapping ID."
+  },
+  "@miliastra/globaltype/Game.IsAudioAlive": {
+    "documentation": "Returns whether the sound effect instance is still playing."
+  },
+  "@miliastra/globaltype/Game.IsLevelTimePaused": {
+    "documentation": "Returns whether stage time is paused."
+  },
+  "@miliastra/globaltype/Game.IsTestPlay": {
+    "documentation": "Returns whether currently in test play mode."
+  },
+  "@miliastra/globaltype/Game.PauseLevelTime": {
+    "documentation": "Pauses or resumes stage time in single-player mode."
+  },
+  "@miliastra/globaltype/Game.PlayAudio2D": {
+    "documentation": "Plays a 2D sound effect by its configured audio ID and returns the audio instance ID."
+  },
+  "@miliastra/globaltype/Game.PrintClientUITree": {
+    "documentation": "Outputs the current client UI control tree to the console."
+  },
+  "@miliastra/globaltype/Game.ServerSignal": {
+    "documentation": "Creates a server signal for `signalName`."
+  },
+  "@miliastra/globaltype/Game.SetControllerFocus": {
+    "documentation": "Sets the focused UI control for controller navigation."
+  },
+  "@miliastra/globaltype/Game.StopAudio": {
+    "documentation": "Stops the specified sound effect instance."
+  },
+  "@miliastra/globaltype/Game.Tween": {
+    "documentation": "Creates a Tween animation for Tweenable fields on the target object."
+  },
+  "@miliastra/globaltype/Game.TweenSequence": {
+    "documentation": "Creates an empty Tween animation sequence."
+  },
+  "@miliastra/globaltype/Script.EnableUpdate": {
+    "documentation": "Controls whether frame updates (Tick) run for the current script; pass true to re-enable."
+  },
+  "@miliastra/globaltype/Script.GetParam": {
+    "documentation": "Reads a parameter configured on the current script by name."
+  },
+  "@miliastra/globaltype/Script.Invoke": {
+    "documentation": "Invokes a method on the current script by name using a runtime-supported signature."
+  },
+  "@miliastra/globaltype/Script.RegisterCustomVariableChangedHandler": {
+    "documentation": "Registers a listener for global custom variable changes."
+  },
+  "@miliastra/globaltype/Script.RegisterServerSignalHandler": {
+    "documentation": "Registers a server signal handler."
+  },
+  "@miliastra/globaltype/Script.UnregisterCustomVariableChangedHandler": {
+    "documentation": "Unregisters the listener for the specified entity type and variable name."
+  },
+  "@miliastra/globaltype/Script.UnregisterServerSignalHandler": {
+    "documentation": "Unregisters the handler for the specified server signal name."
+  },
+  "@miliastra/globaltype/Script.alive": {
+    "documentation": "Whether the script instance is still alive."
+  },
+  "@miliastra/globaltype/Script.enabled": {
+    "documentation": "Whether the script is enabled."
+  },
+  "@miliastra/globaltype/Script.object": {
+    "documentation": "Host object to which the script is mounted."
+  },
+  "@miliastra/globaltype/Script.path": {
+    "documentation": "Script path."
+  },
+  "@miliastra/globaltype/Script.scriptMappingId": {
+    "documentation": "Script Mapping ID (read-only); can be passed to a control's `GetScript`."
+  },
+  "@miliastra/globaltype/ServerSignal.AddBool": {
+    "documentation": "Adds a boolean parameter."
+  },
+  "@miliastra/globaltype/ServerSignal.AddBoolList": {
+    "documentation": "Adds a boolean list parameter."
+  },
+  "@miliastra/globaltype/ServerSignal.AddConfigId": {
+    "documentation": "Adds a Config ID parameter."
+  },
+  "@miliastra/globaltype/ServerSignal.AddConfigIdList": {
+    "documentation": "Adds a Config ID list parameter."
+  },
+  "@miliastra/globaltype/ServerSignal.AddEntity": {
+    "documentation": "Adds an entity parameter."
+  },
+  "@miliastra/globaltype/ServerSignal.AddEntityList": {
+    "documentation": "Adds an entity list parameter."
+  },
+  "@miliastra/globaltype/ServerSignal.AddFloat": {
+    "documentation": "Adds a float parameter."
+  },
+  "@miliastra/globaltype/ServerSignal.AddFloatList": {
+    "documentation": "Adds a float list parameter."
+  },
+  "@miliastra/globaltype/ServerSignal.AddGuid": {
+    "documentation": "Adds a GUID parameter."
+  },
+  "@miliastra/globaltype/ServerSignal.AddGuidList": {
+    "documentation": "Adds a GUID list parameter."
+  },
+  "@miliastra/globaltype/ServerSignal.AddInt": {
+    "documentation": "Adds an integer parameter."
+  },
+  "@miliastra/globaltype/ServerSignal.AddIntList": {
+    "documentation": "Adds an integer list parameter."
+  },
+  "@miliastra/globaltype/ServerSignal.AddParam": {
+    "documentation": "Adds a parameter with an explicit type."
+  },
+  "@miliastra/globaltype/ServerSignal.AddPrefabId": {
+    "documentation": "Adds a Prefab ID parameter."
+  },
+  "@miliastra/globaltype/ServerSignal.AddPrefabIdList": {
+    "documentation": "Adds a Prefab ID list parameter."
+  },
+  "@miliastra/globaltype/ServerSignal.AddString": {
+    "documentation": "Adds a string parameter."
+  },
+  "@miliastra/globaltype/ServerSignal.AddStringList": {
+    "documentation": "Adds a string list parameter."
+  },
+  "@miliastra/globaltype/ServerSignal.AddVector3": {
+    "documentation": "Adds a 3D vector parameter as a table with numeric `x`, `y`, and `z` fields."
+  },
+  "@miliastra/globaltype/ServerSignal.AddVector3List": {
+    "documentation": "Adds a 3D vector list parameter; each item is a table with numeric `x`, `y`, and `z` fields."
+  },
+  "@miliastra/globaltype/ServerSignal.SendSignal": {
+    "documentation": "Sends the assembled signal to the server."
+  },
+  "@miliastra/globaltype/Tween.Complete": {
+    "documentation": "Immediately jumps to the end state. Returns nothing and cannot be chained."
+  },
+  "@miliastra/globaltype/Tween.Kill": {
+    "documentation": "Destroys the tween; pass true to complete immediately and trigger completion callbacks, or false to stop at the current state without triggering them. Returns nothing and cannot be chained."
+  },
+  "@miliastra/globaltype/Tween.Pause": {
+    "documentation": "Pauses and preserves current progress. Returns nothing and cannot be chained."
+  },
+  "@miliastra/globaltype/Tween.Play": {
+    "documentation": "Starts playing and returns self."
+  },
+  "@miliastra/globaltype/Tween.Restart": {
+    "documentation": "Resets to the start state and replays. Returns nothing and cannot be chained."
+  },
+  "@miliastra/globaltype/Tween.Resume": {
+    "documentation": "Resumes playing from the paused position. Returns nothing and cannot be chained."
+  },
+  "@miliastra/globaltype/Tween.SetEase": {
+    "documentation": "Sets the easing type and returns self."
+  },
+  "@miliastra/globaltype/Tween.SetLoops": {
+    "documentation": "Sets the loop count and returns self. Negative values loop infinitely."
+  },
+  "@miliastra/globaltype/Tween.SetOnComplete": {
+    "documentation": "Sets the callback invoked when all loops finish."
+  },
+  "@miliastra/globaltype/Tween.SetOnStepComplete": {
+    "documentation": "Sets the callback invoked when each step finishes."
+  },
+  "@miliastra/globaltype/Tween.SetRelative": {
+    "documentation": "Interprets the target value as relative when set to true."
+  },
+  "@miliastra/globaltype/TweenSequence.Append": {
+    "documentation": "Appends a Tween to the end of the sequence."
+  },
+  "@miliastra/globaltype/TweenSequence.AppendCallback": {
+    "documentation": "Appends a callback to the end of the sequence."
+  },
+  "@miliastra/globaltype/TweenSequence.AppendInterval": {
+    "documentation": "Appends a wait interval to the end of the sequence."
+  },
+  "@miliastra/globaltype/TweenSequence.Complete": {
+    "documentation": "Immediately completes the entire sequence. Returns nothing and cannot be chained."
+  },
+  "@miliastra/globaltype/TweenSequence.Insert": {
+    "documentation": "Inserts a Tween at the specified time."
+  },
+  "@miliastra/globaltype/TweenSequence.InsertCallback": {
+    "documentation": "Inserts a callback at the specified time."
+  },
+  "@miliastra/globaltype/TweenSequence.Join": {
+    "documentation": "Runs in parallel with the last appended step; finishes when the later step ends."
+  },
+  "@miliastra/globaltype/TweenSequence.Kill": {
+    "documentation": "Destroys the sequence; pass true to complete immediately, or false to stop at the current state. Returns nothing and cannot be chained."
+  },
+  "@miliastra/globaltype/TweenSequence.Pause": {
+    "documentation": "Pauses the sequence. Returns nothing and cannot be chained."
+  },
+  "@miliastra/globaltype/TweenSequence.Play": {
+    "documentation": "Starts playing and returns self."
+  },
+  "@miliastra/globaltype/TweenSequence.Restart": {
+    "documentation": "Resets to the initial state and replays. Returns nothing and cannot be chained."
+  },
+  "@miliastra/globaltype/TweenSequence.Resume": {
+    "documentation": "Resumes playing the sequence. Returns nothing and cannot be chained."
+  },
+  "@miliastra/globaltype/TweenSequence.SetLoops": {
+    "documentation": "Sets the loop count and returns self. Negative values loop infinitely."
+  },
+  "@miliastra/globaltype/TweenSequence.SetOnComplete": {
+    "documentation": "Sets the callback invoked when the entire sequence finishes."
+  },
+  "@miliastra/globaltype/TweenSequence.SetOnStepComplete": {
+    "documentation": "Sets the callback invoked when each step finishes."
+  }
+}

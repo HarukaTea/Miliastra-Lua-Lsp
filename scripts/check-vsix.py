@@ -288,10 +288,15 @@ def check(package, root):
         executable = Path(archive.extract(binaries[0], root))
         definitions = archive.extract("extension/server/definitions/miliastra.d.luau", root)
         docs = archive.extract("extension/server/definitions/zh-cn.json", root)
+        en_docs = archive.extract("extension/server/definitions/en.json", root)
         defaults = archive.extract("extension/server/default.luaurc", root)
         manifest = json.loads(archive.read("extension/package.json"))
-        assert "extension/" + manifest["main"].removeprefix("./") + ".js" in archive.namelist()
-        assert "extension/node_modules/vscode-languageclient/package.json" in archive.namelist()
+        names = set(archive.namelist())
+        assert "extension/" + manifest["main"].removeprefix("./") + ".js" in names
+        assert "extension/client/out/locale.js" in names
+        assert "extension/package.nls.json" in names
+        assert "extension/package.nls.zh-cn.json" in names
+        assert "extension/node_modules/vscode-languageclient/package.json" in names
     executable.chmod(0o755)
     workspace = root / "game"
     module = workspace / "scripts" / "ui" / "panel.lua"
@@ -697,6 +702,59 @@ assert(string.match("{", "[%{%}]"))
         check_navigation(workspace, send, request)
         check_signatures(workspace, send, request)
         request(7, "shutdown", None)
+        send("exit", None)
+        assert proc.wait(timeout=5) == 0
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+            proc.wait()
+        proc.stdin.close()
+        proc.stdout.close()
+    check_english_hover(executable, definitions, en_docs, defaults, workspace)
+
+
+def check_english_hover(executable, definitions, en_docs, defaults, workspace):
+    proc = subprocess.Popen([executable, "lsp", "--stdio", "--definitions=@miliastra=" + definitions,
+                             "--documentation=" + en_docs, "--base-luaurc=" + defaults],
+                            cwd=workspace, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    messages = queue.Queue()
+    threading.Thread(target=read_messages, args=(proc.stdout, messages), daemon=True).start()
+
+    def send(method, params, request_id=None):
+        msg = dict(jsonrpc="2.0", method=method, params=params)
+        if request_id is not None:
+            msg["id"] = request_id
+        body = json.dumps(msg).encode()
+        proc.stdin.write(f"Content-Length: {len(body)}\r\n\r\n".encode() + body)
+        proc.stdin.flush()
+
+    def request(i, method, params):
+        send(method, params, i)
+        while True:
+            message = messages.get(timeout=20)
+            assert message is not None, "English doc server exited unexpectedly"
+            if message.get("method") == "workspace/configuration":
+                reply = json.dumps(dict(jsonrpc="2.0", id=message["id"], result=[
+                    {"diagnostics": {"enabled": True}} for _ in message["params"]["items"]])).encode()
+                proc.stdin.write(f"Content-Length: {len(reply)}\r\n\r\n".encode() + reply)
+                proc.stdin.flush()
+            elif message.get("id") == i and "method" not in message:
+                assert "error" not in message, message
+                return message["result"]
+
+    try:
+        request(1, "initialize", {"rootUri": workspace.as_uri(), "capabilities": {}})
+        send("initialized", {})
+        doc = {"uri": (workspace / "english_hover.lua").as_uri()}
+        text = "local control = game.GetClientUIControl(1)\ncontrol:SetVisible(true)\nprint(Enum.KeyboardKeyCode.CraftspersonKey1)\nprint(Color.FromRGBA(1, 2, 3))\n"
+        send("textDocument/didOpen", {"textDocument": dict(doc, languageId="lua", version=1, text=text)})
+        hover_vis = request(2, "textDocument/hover", {"textDocument": doc, "position": position(text, "SetVisible", 3)})
+        assert "Sets visibility only" in hover_vis["contents"]["value"], hover_vis
+        hover_key = request(3, "textDocument/hover", {"textDocument": doc, "position": position(text, "CraftspersonKey1", 3)})
+        assert "Default key: 1" in hover_key["contents"]["value"], hover_key
+        hover_color = request(4, "textDocument/hover", {"textDocument": doc, "position": position(text, "FromRGBA", 2)})
+        assert "defaulting to 255" in hover_color["contents"]["value"], hover_color
+        request(5, "shutdown", None)
         send("exit", None)
         assert proc.wait(timeout=5) == 0
     finally:
